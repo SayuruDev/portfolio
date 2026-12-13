@@ -1,4 +1,4 @@
-import { about, experience, profile, projects, services, skills, words } from "./data";
+import { about, experience, profile, projects, roles, services, skills } from "./data";
 import Circles from "./components/Circles";
 import CopyEmail from "./components/CopyEmail";
 import Gallery from "./components/Gallery";
@@ -86,20 +86,6 @@ export default function Home() {
               <Circles />
             </div>
           </div>
-        </Section>
-
-        {/* ── In a few words ───────────────────────────── */}
-        <Section label="In a word" tone="blush">
-          <Reveal className="text-center">
-            <p className="font-script text-6xl text-maroon sm:text-7xl">{words.script}</p>
-            <ul className="mx-auto mt-8 flex max-w-2xl flex-wrap justify-center gap-x-10 gap-y-4">
-              {words.list.map((word) => (
-                <li key={word} className="caps text-ink/80">
-                  {word}
-                </li>
-              ))}
-            </ul>
-          </Reveal>
         </Section>
 
         {/* ── About ────────────────────────────────────── */}
@@ -205,14 +191,11 @@ export default function Home() {
         <Section id="projects" label="Projects">
           <ul className="border-t border-line">
             {projects.map((project, i) => {
-              const Tag = project.href ? "a" : "div";
-              const linkProps = project.href ? { href: project.href, target: "_blank", rel: "noopener noreferrer" } : {};
+              // Only the title and "Visit" are links, so the gallery controls don't navigate away.
+              const linkProps = project.href ? { href: project.href, target: "_blank", rel: "noopener noreferrer" } : null;
               return (
                 <Reveal as="li" key={project.title} delay={i * 80}>
-                  <Tag
-                    {...linkProps}
-                    className="group relative grid grid-cols-[2rem_1fr] items-start gap-x-4 border-b border-line py-10 sm:grid-cols-[3rem_1fr_auto] md:py-12"
-                  >
+                  <div className="group relative grid grid-cols-[2rem_1fr] items-start gap-x-4 border-b border-line py-10 sm:grid-cols-[3rem_1fr_auto] md:py-12">
                     <span className="pt-3 font-serif text-sm italic text-muted">0{i + 1}</span>
 
                     <div>
@@ -221,7 +204,7 @@ export default function Home() {
                           className={`h-4 w-4 shrink-0 rounded-full ${swatch[project.color]} transition-transform duration-700 ease-[cubic-bezier(0.34,1.4,0.64,1)] group-hover:scale-[2.2]`}
                         />
                         <h3 className="font-serif text-3xl font-light transition-all duration-500 group-hover:translate-x-2 group-hover:text-maroon sm:text-5xl">
-                          {project.title}
+                          {linkProps ? <a {...linkProps}>{project.title}</a> : project.title}
                         </h3>
                       </div>
                       <p className="caps mt-3 pl-8 text-maroon">
@@ -245,13 +228,16 @@ export default function Home() {
 
                     <span className="hidden flex-col items-end gap-3 pt-3 sm:flex">
                       <span className="font-serif text-sm italic text-muted">{project.year}</span>
-                      {project.href && (
-                        <span className="caps text-maroon transition-transform duration-500 group-hover:translate-x-1">
+                      {linkProps && (
+                        <a
+                          {...linkProps}
+                          className="caps link-line pb-0.5 text-maroon transition-transform duration-500 group-hover:translate-x-1"
+                        >
                           Visit ↗
-                        </span>
+                        </a>
                       )}
                     </span>
-                  </Tag>
+                  </div>
                 </Reveal>
               );
             })}
@@ -266,6 +252,38 @@ export default function Home() {
               More on GitHub →
             </a>
           </Reveal>
+        </Section>
+
+        {/* ── Skills ───────────────────────────────────── */}
+        <Section id="skills" label="Skills">
+          <ul className="border-t border-line">
+            {roles.map((role, i) => (
+              <Reveal as="li" key={role.title} delay={i * 80} className="border-b border-line">
+                <details className="group">
+                  <summary className="flex cursor-pointer list-none items-center gap-4 py-7 [&::-webkit-details-marker]:hidden">
+                    <span className="w-8 font-serif text-sm italic text-muted">0{i + 1}</span>
+                    <h3 className="flex-1 font-serif text-2xl font-light transition-colors duration-300 group-hover:text-maroon group-open:text-maroon sm:text-4xl">
+                      {role.title}
+                    </h3>
+                    <span
+                      aria-hidden="true"
+                      className="grid h-9 w-9 shrink-0 place-items-center rounded-full border border-maroon/30 text-xl leading-none text-maroon transition-transform duration-300 group-open:rotate-45"
+                    >
+                      +
+                    </span>
+                  </summary>
+                  <ul className="grid gap-x-10 gap-y-2.5 pb-8 pl-12 sm:grid-cols-2">
+                    {role.tools.map((tool) => (
+                      <li key={tool} className="relative pl-5 leading-relaxed text-ink/80">
+                        <span className="absolute left-0 top-[0.6em] h-1.5 w-1.5 rounded-full bg-peach" />
+                        {tool}
+                      </li>
+                    ))}
+                  </ul>
+                </details>
+              </Reveal>
+            ))}
+          </ul>
         </Section>
 
         {/* ── Contact ──────────────────────────────────── */}

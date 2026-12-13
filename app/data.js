@@ -18,17 +18,11 @@ export const profile = {
   ],
 };
 
-// The "in a few words" band, laid out like a brand board.
-export const words = {
-  script: "in short",
-  list: ["Curious", "Careful", "Warm", "Detail-minded", "Full-stack", "Always learning"],
-};
-
 export const about = {
   lead: [
-    "I'm a computer science student who likes ",
-    { em: "building things people actually use" },
-    ", from a legal-tech platform and its mobile app to the coding classes I've taught kids.",
+    "I build full-stack web and mobile apps, and this year I've been doing it ",
+    { em: "in production" },
+    " at TiketFix while finishing my CS degree.",
   ],
   paragraphs: [
     "At TiketFix I work on a Next.js platform that runs the company's internal CRM and its client-facing legal and corporate portals, and I built their React Native mobile app from the ground up for iOS and Android.",
@@ -70,6 +64,76 @@ export const skills = [
   {
     group: "Tools",
     items: ["Git/GitHub", "Figma", "Postman", "JIRA", "Selenium", "JUnit", "WordPress", "Power BI"],
+  },
+];
+
+// The clickable "Skills" section: each role opens to show the tools behind it.
+export const roles = [
+  {
+    title: "Frontend Developer",
+    tools: [
+      "Tailwind CSS",
+      "JavaScript (ES6)",
+      "React 18",
+      "Bootstrap",
+      "HTML 5.0 / CSS 3.0",
+      "JavaScript Frameworks",
+      "Figma - Wireframes",
+    ],
+  },
+  {
+    title: "Back-end Developer",
+    tools: ["Node.js", "Express JS", "REST API", "MongoDB", "MongoDB Atlas", "Middleware", "Routing"],
+  },
+  {
+    title: "Full Stack Developer",
+    tools: [
+      "React JS / Next.js",
+      "Node / Express / MongoDB",
+      "Routing, Redux",
+      "Middleware, Authentication, JWT",
+      "Node Packages",
+      "Tailwind CSS",
+      "Admin Dashboard",
+    ],
+  },
+  {
+    title: "Python Developer",
+    tools: [
+      "Python Syntax & Libraries",
+      "Object-Oriented Programming (OOP)",
+      "Database Interaction",
+      "Python Libraries",
+      "NumPy",
+      "Pandas",
+      "PyCharm / Jupyter Notebook",
+      "Google Colab",
+    ],
+  },
+  {
+    title: "Machine Learning - Data Science",
+    tools: [
+      "Scikit-learn",
+      "PySpark",
+      "PyTorch",
+      "TensorFlow",
+      "Data Analysis",
+      "Classification & Clustering",
+      "Exploratory Data Analysis (EDA)",
+    ],
+  },
+  {
+    title: "Tools & Workflow",
+    tools: [
+      "VSCode",
+      "Visual Studio",
+      "Git / GitHub",
+      "PowerShell / Bash",
+      "NetBeans / Eclipse",
+      "NPM / Vite",
+      "Vercel / Netlify",
+      "Postman / Insomnia",
+    ],
   },
 ];
 
@@ -144,6 +208,11 @@ export const projects = [
     tags: ["Next.js", "Node.js", "Strapi", "Figma"],
     href: "",
     color: "maroon",
+    images: [
+      { src: "/projects/pancake/home.png", label: "Home", caption: "Home page: how it works and core features" },
+      { src: "/projects/pancake/tasks.png", label: "Tasks & habits", caption: "Creating habits and completing tasks" },
+      { src: "/projects/pancake/sessions.png", label: "Focus sessions", caption: "Pomodoro focus sessions and timer" },
+    ],
   },
   {
     title: "Fashion Shop",
@@ -157,11 +226,11 @@ export const projects = [
   },
   {
     title: "CampusLink",
-    kind: "Mobile app",
+    kind: "React Native app · Matching backend",
     year: "2024",
     description:
-      "A cross-platform social app that pairs students as friends based on shared class gaps and interests. It uses the Hungarian algorithm for optimal one-to-one matching, and adds event planning, schedule sharing, compatibility scores and real-time chat.",
-    tags: ["React Native", "Expo", "Firebase", "Python"],
+      "A React Native app that pairs students as friends. On the backend, a Python matching service scores every pair of students on overlapping class gaps and shared interests, then runs the Hungarian algorithm to find the optimal one-to-one matching so every student gets a strong match. Firebase handles authentication, stores schedules and events, and powers real-time messaging.",
+    tags: ["React Native", "Python", "Hungarian algorithm", "Firebase", "Expo"],
     href: "",
     color: "blush",
   },
@@ -174,5 +243,10 @@ export const projects = [
     tags: ["WordPress", "WooCommerce", "SEO"],
     href: "https://greenschoolsgreenfuture.org",
     color: "grey",
+    images: [
+      { src: "/projects/green-schools/roadmap.png", label: "Project roadmap", caption: "Project roadmap timeline" },
+      { src: "/projects/green-schools/donate.png", label: "Donations", caption: "Donation page with Stripe and live campaign progress" },
+      { src: "/projects/green-schools/blog.png", label: "Blog", caption: "Blog and archive" },
+    ],
   },
 ];
