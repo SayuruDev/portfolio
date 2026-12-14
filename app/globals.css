@@ -16,6 +16,57 @@
   --line: #dccbcb;
 }
 
+/* Themes: popping one of the roaming circles (Circles.js) makes its colour the site's main colour.
+   `--maroon` is the main colour everywhere (navbar, buttons, links, Contact), so each theme sets it
+   to the popped colour (a deeper shade of the light ones, so white text stays readable) and tints
+   the rest of the palette, the paper and the lines to match. Popping maroon goes back to :root. */
+html[data-theme="navy"] {
+  --maroon: #344768;
+  --navy: #94606a;
+  --peach: #e2aa8f;
+  --blush: #c9d0dc;
+  --grey: #d3d6db;
+  --paper: #f1f2f4;
+  --paper-deep: #e4e7ec;
+  --ink: #222a3c;
+  --muted: #636a78;
+  --line: #d2d8e1;
+}
+html[data-theme="peach"] {
+  --maroon: #b0644d;
+  --peach: #efbfa4;
+  --blush: #efd6c8;
+  --grey: #ddd3c9;
+  --paper: #f8f1ea;
+  --paper-deep: #f0e2d6;
+  --ink: #3a2c2a;
+  --muted: #7b6660;
+  --line: #ebd5c7;
+}
+html[data-theme="blush"] {
+  --maroon: #a46c76;
+  --peach: #e4ab9c;
+  --blush: #ebd4d4;
+  --grey: #ddd3d3;
+  --paper: #f8f0f0;
+  --paper-deep: #f0e2e2;
+  --ink: #3a2a33;
+  --muted: #7a6670;
+  --line: #e8d2d2;
+}
+html[data-theme="grey"] {
+  --maroon: #6c675f;
+  --navy: #3d4555;
+  --peach: #cdb19c;
+  --blush: #dcd5cf;
+  --grey: #e3dfd9;
+  --paper: #f4f2ef;
+  --paper-deep: #e9e5df;
+  --ink: #2a2a2c;
+  --muted: #6d6a66;
+  --line: #dcd6cf;
+}
+
 @theme inline {
   --color-maroon: var(--maroon);
   --color-navy: var(--navy);

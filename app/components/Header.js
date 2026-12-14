@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 // `short`: links hidden on small phones to keep the bar from crowding.
 const links = [
@@ -40,6 +40,20 @@ export default function Header({ name, surname, resume }) {
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
+  // The highlight behind the active link is one pill that slides from link to link.
+  const listRef = useRef(null);
+  const [pill, setPill] = useState(null);
+  useEffect(() => {
+    const place = () => {
+      const item = listRef.current?.querySelector(`a[href="#${active}"]`)?.parentElement;
+      // Hidden links (the short ones on small screens) have no width: no pill then.
+      setPill(item && item.offsetWidth ? { left: item.offsetLeft, width: item.offsetWidth } : null);
+    };
+    place();
+    window.addEventListener("resize", place);
+    return () => window.removeEventListener("resize", place);
+  }, [active, scrolled]);
+
   return (
     <header
       className={`sticky top-0 z-50 bg-maroon text-paper transition-shadow duration-500 ${
@@ -69,16 +83,21 @@ export default function Header({ name, surname, resume }) {
         </div>
 
         <nav className="flex items-center gap-1 sm:gap-2">
-          <ul className="flex items-center gap-0.5 sm:gap-1">
+          <ul ref={listRef} className="relative flex items-center gap-0.5 sm:gap-1">
+            <li
+              aria-hidden="true"
+              className="pointer-events-none absolute top-0 h-full rounded-full bg-paper/15 transition-[left,width,opacity] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)]"
+              style={{ left: pill?.left ?? 0, width: pill?.width ?? 0, opacity: pill ? 1 : 0 }}
+            />
             {links.map(({ id, label, short }) => {
               const on = active === id;
               return (
-                <li key={id} className={short ? "hidden lg:block" : ""}>
+                <li key={id} className={`relative ${short ? "hidden lg:block" : ""}`}>
                   <a
                     href={`#${id}`}
                     aria-current={on ? "true" : undefined}
                     className={`block rounded-full px-2.5 py-1.5 text-[0.88rem] font-medium tracking-wide transition-colors duration-300 sm:px-3 sm:text-[0.92rem] ${
-                      on ? "bg-paper/15 text-paper" : "text-paper/75 hover:bg-paper/10 hover:text-paper"
+                      on ? "text-paper" : "text-paper/75 hover:bg-paper/10 hover:text-paper"
                     }`}
                   >
                     {label}
@@ -108,7 +127,6 @@ export default function Header({ name, surname, resume }) {
             </a>
           )}
         </nav>
-      </div>
-    </header>
+      </div>    </header>
   );
 }

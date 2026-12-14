@@ -18,13 +18,24 @@ export default function Gallery({ images, title }) {
   const ringRef = useRef(null);
   const elapsed = useRef(0);
 
-  // Any change of slide (timer, tab or arrow) starts the ring again from empty.
-  const go = (next) => {
+  // Which way the slides move: 1 = forward (new shot in from the right), -1 = back.
+  const [dir, setDir] = useState(1);
+  const [leaving, setLeaving] = useState(-1);
+
+  // Any change of slide (timer, tab or arrow) starts the ring again from empty. The direction is
+  // set a frame before the slide changes, so the incoming shot starts on the correct side.
+  const go = (next, way) => {
     elapsed.current = 0;
     if (ringRef.current) ringRef.current.style.strokeDashoffset = "100";
-    setActive((i) => (typeof next === "function" ? next(i) : next));
+    const target = typeof next === "function" ? next(active) : next;
+    if (target === active) return;
+    setDir(way ?? (target > active ? 1 : -1));
+    requestAnimationFrame(() => {
+      setLeaving(active);
+      setActive(target);
+    });
   };
-  const step = (d) => go((i) => (i + d + images.length) % images.length);
+  const step = (d) => go((i) => (i + d + images.length) % images.length, d);
 
   // Only run while the gallery is on screen, so it isn't mid-way when you scroll to it.
   useEffect(() => {
@@ -81,7 +92,12 @@ export default function Gallery({ images, title }) {
               fill
               quality={95}
               sizes="(min-width: 768px) 672px, 100vw"
-              className={`object-cover object-top transition-[opacity,object-position] duration-[700ms,4000ms] ease-in-out group-hover/frame:object-bottom ${
+              // The current shot sits in place; the one leaving slides out the far side; the rest wait,
+              // hidden, on the side the next one will come in from.
+              style={{
+                transform: `translateX(${i === active ? 0 : i === leaving ? -dir * 8 : dir * 8}%)`,
+              }}
+              className={`object-cover object-top transition-[opacity,transform,object-position] duration-[700ms,700ms,4000ms] ease-[cubic-bezier(0.22,1,0.36,1)] group-hover/frame:object-bottom ${
                 i === active ? "opacity-100" : "opacity-0"
               }`}
             />

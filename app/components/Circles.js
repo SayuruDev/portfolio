@@ -10,12 +10,15 @@ import { useEffect, useRef } from "react";
 // `roam` is [height, start, pace, size] for the rest of the page: each circle keeps to its own height on
 // screen (fraction of the viewport), swinging edge to edge at its own pace, at about `size` px across.
 // `swap` is the colour it turns while passing over a section of its own colour, so it never disappears.
+// The circles keep the original palette whatever the theme, so you always see the colour you pop.
+const palette = { maroon: "#94606a", navy: "#344768", peach: "#dfa390", blush: "#dbc1c1", grey: "#d4d0cb" };
+
 const circles = [
-  { color: "var(--maroon)", cx: 34, cy: 44, r: 34, depth: 1, float: "11s", fall: [80, 8, 5], roam: [0.42, 0, 0.55, 130], swap: "var(--peach)", label: "Frontend", anchor: [0, 40], dir: "left" },
-  { color: "var(--grey)", cx: 76, cy: 20, r: 18, depth: 2.4, float: "8s", fall: [170, 18, 7], roam: [0.22, 2.4, 0.8, 80], swap: "var(--navy)", label: "Data & ML", anchor: [94, 20], dir: "right" },
-  { color: "var(--navy)", cx: 74, cy: 58, r: 26, depth: 1.6, float: "13s", fall: [120, -12, 4], roam: [0.7, 4.4, 0.65, 105], swap: "var(--peach)", label: "Backend", anchor: [100, 58], dir: "right" },
-  { color: "var(--blush)", cx: 16, cy: 68, r: 18, depth: 2.8, float: "9s", fall: [200, -22, 6], roam: [0.85, 1.3, 0.9, 75], swap: "var(--maroon)", label: "Design", anchor: [-1, 72], dir: "left" },
-  { color: "var(--peach)", cx: 18, cy: 17, r: 15, depth: 2, float: "10s", fall: [150, 22, 8], roam: [0.58, 3.3, 1, 65], swap: "var(--navy)", label: "Mobile", anchor: [3, 17], dir: "left" },
+  { tone: "maroon", color: palette.maroon, cx: 34, cy: 44, r: 34, depth: 1, float: "11s", fall: [80, 8, 5], roam: [0.42, 0, 0.55, 130], swap: "var(--peach)", label: "Frontend", anchor: [0, 40], dir: "left" },
+  { tone: "grey", color: palette.grey, cx: 76, cy: 20, r: 18, depth: 2.4, float: "8s", fall: [170, 18, 7], roam: [0.22, 2.4, 0.8, 80], swap: "var(--navy)", label: "Data & ML", anchor: [94, 20], dir: "right" },
+  { tone: "navy", color: palette.navy, cx: 74, cy: 58, r: 26, depth: 1.6, float: "13s", fall: [120, -12, 4], roam: [0.7, 4.4, 0.65, 105], swap: "var(--peach)", label: "Backend", anchor: [100, 58], dir: "right" },
+  { tone: "blush", color: palette.blush, cx: 16, cy: 68, r: 18, depth: 2.8, float: "9s", fall: [200, -22, 6], roam: [0.85, 1.3, 0.9, 75], swap: "var(--maroon)", label: "Design", anchor: [-1, 72], dir: "left" },
+  { tone: "peach", color: palette.peach, cx: 18, cy: 17, r: 15, depth: 2, float: "10s", fall: [150, 22, 8], roam: [0.58, 3.3, 1, 65], swap: "var(--navy)", label: "Mobile", anchor: [3, 17], dir: "left" },
 ];
 
 // The portrait moves the same way, a little less than most circles so it still reads as the anchor.
@@ -40,6 +43,7 @@ function Label({ text, anchor: [x, y], dir }) {
 const clamp = (v) => Math.min(1, Math.max(0, v));
 const lerp = (a, b, t) => a + (b - a) * t;
 const smooth = (t) => t * t * (3 - 2 * t);
+const rgb = (hex) => `rgb(${parseInt(hex.slice(1, 3), 16)}, ${parseInt(hex.slice(3, 5), 16)}, ${parseInt(hex.slice(5, 7), 16)})`;
 
 export default function Circles() {
   const stageRef = useRef(null);
@@ -67,6 +71,9 @@ export default function Circles() {
     const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const root = document.documentElement;
     const sections = [...document.querySelectorAll("section[data-tone]")];
+    // Each section's current background colour (themes change them), to spot a circle that matches.
+    const readFills = () => sections.map((sec) => getComputedStyle(sec, "::before").backgroundColor);
+    let fills = readFills();
     const state = circles.map(() => ({ ox: 0, oy: 0, vx: 0, vy: 0, x: 0, y: 0, r: 0, pop: null, color: "" }));
     const mouse = { x: -9999, y: -9999 };
     let curious = null; // { el, index }: a hovered link and the circle drifting to it
@@ -106,9 +113,10 @@ export default function Circles() {
         };
         // 2. Roaming: its own height on screen, swinging edge to edge at its own pace.
         const t = (s / vh) * pace + offset;
+        // Plus a slow drift and bob over time, so they still float when you stop scrolling.
         const b = {
-          x: vw / 2 + Math.sin(t) * (vw / 2 - 30),
-          y: vh * lane + Math.sin(t * 1.7) * vh * 0.05,
+          x: vw / 2 + Math.sin(t) * (vw / 2 - 30) + Math.sin(now * 0.00035 + offset * 3) * 22,
+          y: vh * lane + Math.sin(t * 1.7) * vh * 0.05 + Math.sin(now * 0.0005 + offset * 2) * 16,
           scale: (size * roomy) / own,
         };
         // 3. The end: its place in the cluster beside the signature.
@@ -219,11 +227,11 @@ export default function Circles() {
         // Over a section of its own colour, swap to one that stands out, so it never disappears.
         let color = c.color;
         if (gather < 0.5) {
-          const under = sections.find((sec) => {
+          const under = sections.findIndex((sec) => {
             const box = sec.getBoundingClientRect();
             return st.y >= box.top && st.y <= box.bottom;
           });
-          if (under && `var(--${under.dataset.tone})` === c.color) color = c.swap;
+          if (under >= 0 && fills[under] === rgb(c.color)) color = c.swap;
         }
         if (color !== st.color) {
           st.color = color;
@@ -278,6 +286,37 @@ export default function Circles() {
       }
       document.body.append(burst);
       setTimeout(() => burst.remove(), 800);
+      retheme(circles[i].tone, st.x, st.y);
+    }
+
+    // The popped colour becomes the site's theme (see the html[data-theme] palettes in globals.css),
+    // with a soft ripple of the new colour spreading out from the pop. Popping maroon goes back to the
+    // original. Kept light on purpose: one small fixed element, no page snapshots (a full-page view
+    // transition per pop could crash the tab), and at most one change a second.
+    let lastTheme = 0;
+    function retheme(tone, x, y) {
+      const next = tone === "maroon" ? undefined : tone;
+      const now = performance.now();
+      if (root.dataset.theme === next || now - lastTheme < 1000) return;
+      lastTheme = now;
+      if (next) root.dataset.theme = next;
+      else delete root.dataset.theme;
+      fills = readFills();
+
+      const reach = Math.hypot(Math.max(x, window.innerWidth - x), Math.max(y, window.innerHeight - y));
+      const ripple = document.createElement("div");
+      ripple.setAttribute("aria-hidden", "true");
+      ripple.style.cssText = `position:fixed;left:${x - 50}px;top:${y - 50}px;width:100px;height:100px;border-radius:9999px;background:var(--maroon);z-index:45;pointer-events:none;`;
+      document.body.append(ripple);
+      ripple
+        .animate(
+          [
+            { transform: "scale(0)", opacity: 0.35 },
+            { transform: `scale(${(reach / 50).toFixed(2)})`, opacity: 0 },
+          ],
+          { duration: 900, easing: "cubic-bezier(0.3, 0.6, 0.2, 1)", fill: "forwards" }
+        )
+        .finished.finally(() => ripple.remove());
     }
 
     // Clicks and taps land on the page above the circles, so find a circle under them by position.
@@ -353,7 +392,6 @@ export default function Circles() {
           />
         </Drift>
       ))}
-
       {/* Front: the illustrated portrait (solid inside), drifting and floating like the circles.
           The image is taller than the square stage: its paint drips hang below the bottom edge. */}
       <Drift c={portraitMotion} i={circles.length}>
