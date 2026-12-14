@@ -1,24 +1,73 @@
 "use client";
 
 import Image from "next/image";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import Arrow from "./Arrow";
 
-// Screenshots in a browser-window frame. Hovering pans down the page;
-// small text tabs switch between shots.
+// How long each screenshot stays up before the slideshow moves on.
+const SLIDE_MS = 5000;
+
+// Screenshots in a browser-window frame, playing as a slideshow. A ring around the
+// "next" arrow fills up to show the time left; when it is full, the next shot comes in.
+// Hovering pans down the page; the tabs and arrows jump straight to a shot.
 export default function Gallery({ images, title }) {
   const [active, setActive] = useState(0);
-  const step = (d) => setActive((i) => (i + d + images.length) % images.length);
+  const [visible, setVisible] = useState(false);
+  const [hovered, setHovered] = useState(false);
+  const rootRef = useRef(null);
+  const ringRef = useRef(null);
+  const elapsed = useRef(0);
+
+  // Any change of slide (timer, tab or arrow) starts the ring again from empty.
+  const go = (next) => {
+    elapsed.current = 0;
+    if (ringRef.current) ringRef.current.style.strokeDashoffset = "100";
+    setActive((i) => (typeof next === "function" ? next(i) : next));
+  };
+  const step = (d) => go((i) => (i + d + images.length) % images.length);
+
+  // Only run while the gallery is on screen, so it isn't mid-way when you scroll to it.
+  useEffect(() => {
+    const observer = new IntersectionObserver(([entry]) => setVisible(entry.isIntersecting), { threshold: 0.3 });
+    observer.observe(rootRef.current);
+    return () => observer.disconnect();
+  }, []);
+
+  // The timer: fills the ring frame by frame, then moves to the next slide.
+  useEffect(() => {
+    // Paused while off screen or while the mouse is over the screenshot box.
+    if (images.length < 2 || !visible || hovered) return;
+    let raf;
+    let last = performance.now();
+    const tick = (now) => {
+      elapsed.current += now - last;
+      last = now;
+      const done = Math.min(1, elapsed.current / SLIDE_MS);
+      if (ringRef.current) ringRef.current.style.strokeDashoffset = String(100 - done * 100);
+      if (done >= 1) {
+        step(1);
+        return;
+      }
+      raf = requestAnimationFrame(tick);
+    };
+    raf = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(raf);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [active, visible, hovered, images.length]);
 
   return (
-    <div className="max-w-2xl">
-      <figure className="group/frame overflow-hidden rounded-xl border border-line bg-paper shadow-[0_20px_50px_-25px_rgba(42,50,71,0.35)]">
+    <div ref={rootRef} className="max-w-2xl">
+      <figure
+        onMouseEnter={() => setHovered(true)}
+        onMouseLeave={() => setHovered(false)}
+        className="group/frame overflow-hidden rounded-xl border border-line bg-paper shadow-[0_20px_50px_-25px_rgba(42,50,71,0.35)]">
         <div className="flex items-center gap-3 border-b border-line bg-paper-deep px-4 py-2.5">
           <span className="flex gap-1.5" aria-hidden="true">
             <span className="h-2.5 w-2.5 rounded-full bg-maroon/70" />
             <span className="h-2.5 w-2.5 rounded-full bg-peach/80" />
             <span className="h-2.5 w-2.5 rounded-full bg-grey" />
           </span>
-          <figcaption className="flex-1 truncate rounded-full bg-paper px-4 py-1 text-center text-xs text-muted">
+          <figcaption className="flex-1 truncate rounded-full bg-paper px-4 py-1 text-center text-sm text-muted">
             {images[active].caption}
           </figcaption>
         </div>
@@ -45,9 +94,9 @@ export default function Gallery({ images, title }) {
           {images.map((img, i) => (
             <button
               key={img.src}
-              onClick={() => setActive(i)}
+              onClick={() => go(i)}
               aria-pressed={i === active}
-              className={`rounded-full px-3 py-1 text-xs transition-colors duration-300 ${
+              className={`rounded-full px-4 py-1.5 text-base transition-colors duration-300 ${
                 i === active ? "bg-maroon text-paper" : "text-muted hover:bg-paper-deep hover:text-ink"
               }`}
             >
@@ -58,16 +107,35 @@ export default function Gallery({ images, title }) {
         <button
           onClick={() => step(-1)}
           aria-label="Previous screenshot"
-          className="grid h-8 w-8 place-items-center rounded-full border border-line text-maroon transition-colors hover:bg-maroon hover:text-paper"
+          className="grid h-10 w-10 place-items-center rounded-full border border-line text-maroon transition-colors hover:bg-maroon hover:text-paper"
         >
-          ←
+          <Arrow dir="left" className="text-lg" />
         </button>
         <button
           onClick={() => step(1)}
           aria-label="Next screenshot"
-          className="grid h-8 w-8 place-items-center rounded-full border border-line text-maroon transition-colors hover:bg-maroon hover:text-paper"
+          className="relative grid h-10 w-10 place-items-center rounded-full text-maroon transition-colors hover:bg-maroon hover:text-paper"
         >
-          →
+          {/* Time-left ring: a faint track, plus a maroon stroke the timer draws around it. */}
+          <svg viewBox="0 0 40 40" className="absolute inset-0 h-full w-full -rotate-90" aria-hidden="true">
+            <circle cx="20" cy="20" r="19" fill="none" stroke="var(--line)" strokeWidth="1.5" />
+            {images.length > 1 && (
+              <circle
+                ref={ringRef}
+                cx="20"
+                cy="20"
+                r="19"
+                fill="none"
+                stroke="var(--maroon)"
+                strokeWidth="2"
+                strokeLinecap="round"
+                pathLength="100"
+                strokeDasharray="100"
+                strokeDashoffset="100"
+              />
+            )}
+          </svg>
+          <Arrow className="relative text-lg" />
         </button>
       </div>
     </div>

@@ -2,16 +2,20 @@
 
 import { useEffect, useState } from "react";
 
+// `short`: links hidden on small phones to keep the bar from crowding.
 const links = [
   { id: "about", label: "About" },
-  { id: "experience", label: "Experience" },
+  { id: "experience", label: "Experience", short: true },
   { id: "projects", label: "Projects" },
+  { id: "skills", label: "Skills", short: true },
   { id: "contact", label: "Contact" },
 ];
 
-export default function Header({ name, surname }) {
+export default function Header({ name, surname, resume }) {
   const [active, setActive] = useState("");
+  const [scrolled, setScrolled] = useState(false);
 
+  // Highlight the section in the middle of the screen.
   useEffect(() => {
     const observer = new IntersectionObserver(
       (entries) => {
@@ -28,11 +32,27 @@ export default function Header({ name, surname }) {
     return () => observer.disconnect();
   }, []);
 
+  // Once the page scrolls, the bar tightens up and gets a soft shadow.
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 12);
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
+
   return (
-    <header className="sticky top-0 z-50 bg-maroon text-paper">
-      <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-5 md:px-0">
-        <a href="#top" className="group flex items-center gap-3 md:w-16 md:justify-center">
-          {/* Two overlapping circles: the mark */}
+    <header
+      className={`sticky top-0 z-50 bg-maroon text-paper transition-shadow duration-500 ${
+        scrolled ? "shadow-[0_8px_24px_-16px_rgba(42,50,71,0.55)]" : ""
+      }`}
+    >
+      <div
+        className={`mx-auto flex max-w-6xl items-center justify-between gap-4 px-5 transition-[height] duration-500 md:px-0 md:pr-6 ${
+          scrolled ? "h-14" : "h-[4.25rem]"
+        }`}
+      >
+        {/* Mark + name: back to the top */}
+        <a href="#top" className="group flex items-center gap-3 md:w-16 md:justify-center" aria-label="Back to top">
           <span className="relative h-6 w-9" aria-hidden="true">
             <span className="absolute left-0 top-0 h-6 w-6 rounded-full bg-blush transition-transform duration-500 group-hover:-translate-x-0.5" />
             <span className="absolute right-0 top-0 h-6 w-6 rounded-full bg-navy/85 transition-transform duration-500 group-hover:translate-x-0.5" />
@@ -42,30 +62,51 @@ export default function Header({ name, surname }) {
           </span>
         </a>
 
-        <span className="hidden flex-1 pl-12 font-serif text-lg md:block">
-          {name} <em>{surname}</em>
-        </span>
+        <div className="hidden flex-1 pl-10 md:block">
+          <a href="#top" className="font-serif text-xl transition-opacity duration-300 hover:opacity-80">
+            {name} <em className="text-paper/80">{surname}</em>
+          </a>
+        </div>
 
-        <nav>
-          <ul className="flex items-center gap-5 sm:gap-8">
-            {links.map(({ id, label }) => (
-              <li key={id} className={id === "experience" ? "hidden sm:block" : ""}>
-                <a
-                  href={`#${id}`}
-                  className={`caps relative py-1 transition-colors duration-300 ${
-                    active === id ? "text-paper" : "text-paper/75 hover:text-paper"
-                  }`}
-                >
-                  {label}
-                  <span
-                    className={`absolute -bottom-0.5 left-0 h-px bg-peach transition-all duration-500 ${
-                      active === id ? "w-full" : "w-0"
+        <nav className="flex items-center gap-1 sm:gap-2">
+          <ul className="flex items-center gap-0.5 sm:gap-1">
+            {links.map(({ id, label, short }) => {
+              const on = active === id;
+              return (
+                <li key={id} className={short ? "hidden lg:block" : ""}>
+                  <a
+                    href={`#${id}`}
+                    aria-current={on ? "true" : undefined}
+                    className={`block rounded-full px-2.5 py-1.5 text-[0.88rem] font-medium tracking-wide transition-colors duration-300 sm:px-3 sm:text-[0.92rem] ${
+                      on ? "bg-paper/15 text-paper" : "text-paper/75 hover:bg-paper/10 hover:text-paper"
                     }`}
-                  />
-                </a>
-              </li>
-            ))}
+                  >
+                    {label}
+                  </a>
+                </li>
+              );
+            })}
           </ul>
+
+          {resume && (
+            <a
+              href={resume}
+              download
+              className="ml-1 hidden items-center gap-2 rounded-full bg-paper px-4 py-2 text-[0.9rem] font-semibold text-maroon transition-colors duration-300 hover:bg-paper/85 sm:inline-flex"
+            >
+              <svg viewBox="0 0 20 20" className="h-4 w-4" aria-hidden="true">
+                <path
+                  d="M10 3v10m0 0-4-4m4 4 4-4M4 16h12"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="1.9"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                />
+              </svg>
+              Resume
+            </a>
+          )}
         </nav>
       </div>
     </header>
