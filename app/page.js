@@ -5,6 +5,7 @@ import CopyEmail from "./components/CopyEmail";
 import Gallery from "./components/Gallery";
 import Header from "./components/Header";
 import Reveal from "./components/Reveal";
+import SectionDot from "./components/SectionDot";
 
 const swatch = {
   maroon: "bg-maroon",
@@ -24,11 +25,21 @@ const wash = {
 };
 
 const tones = {
-  paper: { section: "border-line", gutter: "border-line", label: "text-maroon" },
-  maroon: { section: "border-maroon bg-maroon text-paper", gutter: "border-paper/20", label: "text-paper/75" },
-  blush: { section: "border-blush bg-blush", gutter: "border-maroon/20", label: "text-maroon" },
-  grey: { section: "border-grey bg-grey", gutter: "border-maroon/20", label: "text-maroon" },
+  paper: { section: "border-line", gutter: "border-line" },
+  maroon: { section: "border-maroon bg-maroon text-paper", gutter: "border-paper/20" },
+  blush: { section: "border-blush bg-blush", gutter: "border-maroon/20" },
+  grey: { section: "border-grey bg-grey", gutter: "border-maroon/20" },
 };
+
+// The hero's circle layout in miniature, beside the signature in Contact. The maroon one would vanish on
+// the maroon background, so it's a pale ghost instead.
+const signatureCircles = [
+  { color: "rgb(245 240 235 / 0.16)", cx: 34, cy: 44, r: 34 },
+  { color: "var(--grey)", cx: 76, cy: 20, r: 18 },
+  { color: "var(--navy)", cx: 74, cy: 58, r: 26 },
+  { color: "var(--blush)", cx: 16, cy: 68, r: 18 },
+  { color: "var(--peach)", cx: 18, cy: 17, r: 15 },
+];
 
 // Turns "**text**" in a string into bold text, like the key phrases on a résumé.
 function withBold(text) {
@@ -44,14 +55,16 @@ function withBold(text) {
 }
 
 // A ruled section with a vertical label in the left gutter, like the brand board.
-function Section({ id, label, tone = "paper", className = "", children }) {
+// `dot` is the palette colour of the circle in the side rail that fills in as you read the section.
+function Section({ id, label, tone = "paper", dot = "maroon", className = "", children }) {
   const t = tones[tone];
   return (
-    <section id={id} className={`scroll-mt-16 border-t ${t.section} ${className}`}>
+    <section id={id} className={`relative scroll-mt-16 border-t ${t.section} ${className}`}>
       <div className="mx-auto grid max-w-6xl md:grid-cols-[4rem_1fr]">
         <div className={`px-5 pt-14 md:border-r md:px-0 md:pt-0 ${t.gutter}`}>
-          <div className="md:sticky md:top-16 md:flex md:justify-center md:py-14">
-            <span className={`caps side-label ${t.label}`}>{label}</span>
+          <div className="md:sticky md:top-16 md:flex md:flex-col md:items-center md:gap-5 md:py-14">
+            <SectionDot color={dot} />
+            <span className="caps side-label text-base!" style={{ color: `var(--${dot})` }}>{label}</span>
           </div>
         </div>
         <div className="px-5 pb-20 pt-8 md:px-12 md:py-24">{children}</div>
@@ -67,7 +80,7 @@ export default function Home() {
 
       <main id="top">
         {/* ── Introduction ─────────────────────────────── */}
-        <Section label="Introduction" className="border-t-0">
+        <Section label="Introduction" dot="peach" className="border-t-0">
           <div className="grid items-center gap-14 lg:grid-cols-[1.15fr_1fr]">
             <div>
               <p className="caps intro text-muted" style={{ "--delay": "100ms" }}>
@@ -142,7 +155,7 @@ export default function Home() {
         </Section>
 
         {/* ── About ────────────────────────────────────── */}
-        <Section id="about" label="About">
+        <Section id="about" label="About" dot="maroon">
           <Reveal as="p" className="max-w-3xl font-serif text-3xl font-light leading-[1.3] sm:text-[2.6rem]">
             {about.lead.map((part, i) =>
               typeof part === "string" ? part : <em key={i} className="text-maroon">{part.em}</em>
@@ -196,7 +209,7 @@ export default function Home() {
         </Section>
 
         {/* ── Services ─────────────────────────────────── */}
-        <Section label="What I do" tone="grey">
+        <Section label="What I do" tone="grey" dot="navy">
           <div className="grid gap-5 md:grid-cols-3">
             {services.map((service, i) => (
               <Reveal
@@ -228,7 +241,7 @@ export default function Home() {
         </Section>
 
         {/* ── Experience ───────────────────────────────── */}
-        <Section id="experience" label="Experience">
+        <Section id="experience" label="Experience" dot="peach">
           <ol className="border-t border-line">
             {experience.map((job, i) => (
               <Reveal
@@ -259,7 +272,7 @@ export default function Home() {
         </Section>
 
         {/* ── Projects ─────────────────────────────────── */}
-        <Section id="projects" label="Projects">
+        <Section id="projects" label="Projects" dot="navy">
           <ul className="border-t border-line">
             {projects.map((project, i) => {
               // Only the title and "Visit" are links, so the gallery controls don't navigate away.
@@ -336,7 +349,7 @@ export default function Home() {
         </Section>
 
         {/* ── Skills ───────────────────────────────────── */}
-        <Section id="skills" label="Skills">
+        <Section id="skills" label="Skills" dot="maroon">
           <ul className="border-t border-line">
             {roles.map((role, i) => (
               <Reveal as="li" key={role.title} delay={i * 80} className="border-b border-line">
@@ -368,7 +381,7 @@ export default function Home() {
         </Section>
 
         {/* ── Contact ──────────────────────────────────── */}
-        <Section id="contact" label="Contact" tone="maroon">
+        <Section id="contact" label="Contact" tone="maroon" dot="peach">
           <Reveal as="h2" className="max-w-3xl font-serif text-[clamp(2.75rem,7vw,5.5rem)] font-light leading-[1.02]">
             Got something in mind?{" "}
             <em className="underline decoration-peach decoration-2 underline-offset-[0.15em]">Write to me.</em>
@@ -401,7 +414,24 @@ export default function Home() {
               <p className="caps text-paper/70">Based in</p>
               <p className="mt-4">{profile.location}</p>
             </div>
-            <div className="sm:text-right">
+            <div className="flex items-center gap-5 sm:justify-end">
+              {/* The hero's circles, small, popping back in one by one: the page closes on the shapes it opened with. */}
+              <span aria-hidden="true" className="relative size-24 shrink-0">
+                {signatureCircles.map((c, i) => (
+                  <span
+                    key={i}
+                    className="sig-circle absolute rounded-full"
+                    style={{
+                      left: `${c.cx - c.r}%`,
+                      top: `${c.cy - c.r}%`,
+                      width: `${c.r * 2}%`,
+                      height: `${c.r * 2}%`,
+                      background: c.color,
+                      "--d": `${250 + i * 130}ms`,
+                    }}
+                  />
+                ))}
+              </span>
               <p className="font-script text-6xl leading-none text-blush">{profile.name}</p>
             </div>
           </Reveal>

@@ -4,13 +4,15 @@ import Image from "next/image";
 import { useEffect, useRef } from "react";
 
 // Overlapping palette circles with leader-line labels, after the brand board.
-// Positions are percentages of a square stage; `depth` scales the cursor parallax.
+// Positions are percentages of a square stage; `depth` scales the cursor parallax;
+// `fall` is [drop, sway, sway speed]: as you scroll past the hero each circle sinks (drop, in % of the
+// stage), swinging side to side (sway, in %) as it goes. Small circles fall faster than big ones.
 const circles = [
-  { color: "var(--maroon)", cx: 34, cy: 44, r: 34, depth: 1, float: "11s", label: "Frontend", anchor: [0, 40], dir: "left" },
-  { color: "var(--grey)", cx: 76, cy: 20, r: 18, depth: 2.4, float: "8s", label: "Data & ML", anchor: [94, 20], dir: "right" },
-  { color: "var(--navy)", cx: 74, cy: 58, r: 26, depth: 1.6, float: "13s", label: "Backend", anchor: [100, 58], dir: "right" },
-  { color: "var(--blush)", cx: 16, cy: 68, r: 18, depth: 2.8, float: "9s", label: "Design", anchor: [-1, 72], dir: "left" },
-  { color: "var(--peach)", cx: 18, cy: 17, r: 15, depth: 2, float: "10s", label: "Mobile", anchor: [3, 17], dir: "left" },
+  { color: "var(--maroon)", cx: 34, cy: 44, r: 34, depth: 1, float: "11s", fall: [80, 8, 5], label: "Frontend", anchor: [0, 40], dir: "left" },
+  { color: "var(--grey)", cx: 76, cy: 20, r: 18, depth: 2.4, float: "8s", fall: [170, 18, 7], label: "Data & ML", anchor: [94, 20], dir: "right" },
+  { color: "var(--navy)", cx: 74, cy: 58, r: 26, depth: 1.6, float: "13s", fall: [120, -12, 4], label: "Backend", anchor: [100, 58], dir: "right" },
+  { color: "var(--blush)", cx: 16, cy: 68, r: 18, depth: 2.8, float: "9s", fall: [200, -22, 6], label: "Design", anchor: [-1, 72], dir: "left" },
+  { color: "var(--peach)", cx: 18, cy: 17, r: 15, depth: 2, float: "10s", fall: [150, 22, 8], label: "Mobile", anchor: [3, 17], dir: "left" },
 ];
 
 // The portrait moves the same way, a little less than most circles so it still reads as the anchor.
@@ -44,7 +46,27 @@ export default function Circles() {
       stage.style.setProperty("--my", y.toFixed(3));
     }
     window.addEventListener("pointermove", onMove);
-    return () => window.removeEventListener("pointermove", onMove);
+
+    // Scroll progress through the hero (0 at the top, 1 a screen down) drives the fall.
+    const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    let frame = 0;
+    function onScroll() {
+      cancelAnimationFrame(frame);
+      frame = requestAnimationFrame(() => {
+        const p = Math.min(1, window.scrollY / window.innerHeight);
+        stage.style.setProperty("--sp", p.toFixed(3));
+      });
+    }
+    if (!still) {
+      onScroll();
+      window.addEventListener("scroll", onScroll, { passive: true });
+    }
+
+    return () => {
+      window.removeEventListener("pointermove", onMove);
+      window.removeEventListener("scroll", onScroll);
+      cancelAnimationFrame(frame);
+    };
   }, []);
 
   return (
@@ -85,7 +107,7 @@ export default function Circles() {
 
       {/* Top: the labels, moving with their circles but drawn above the portrait. */}
       {circles.map((c, i) => (
-        <Drift key={c.label} c={c} i={i}>
+        <Drift key={c.label} c={c} i={i} label>
           <div className="intro absolute inset-0" style={{ "--delay": `${1100 + i * 120}ms` }}>
             <Label text={c.label} anchor={c.anchor} dir={c.dir} />
           </div>
@@ -95,8 +117,16 @@ export default function Circles() {
   );
 }
 
-// Cursor parallax plus the idle float, shared by a circle and its label so they move together.
-function Drift({ c, i, children }) {
+// Cursor parallax, the scroll fall and the idle float, shared by a circle and its label so they
+// move together. Labels fade out fast once the fall starts; the portrait has no fall and stays put.
+function Drift({ c, i, label = false, children }) {
+  const fall = c.fall
+    ? {
+        transform: `translate(calc(sin(calc(var(--sp, 0) * ${c.fall[2]}rad)) * ${c.fall[1]}%), calc(var(--sp, 0) * ${c.fall[0]}%)) scale(calc(1 - var(--sp, 0) * 0.2))`,
+        transformOrigin: `${c.cx}% ${c.cy}%`,
+        opacity: label ? "calc(1 - var(--sp, 0) * 3)" : "calc(1 - var(--sp, 0) * 0.35)",
+      }
+    : undefined;
   return (
     <div
       className="absolute inset-0 transition-transform duration-[1400ms] ease-[cubic-bezier(0.22,1,0.36,1)]"
@@ -104,8 +134,10 @@ function Drift({ c, i, children }) {
         transform: `translate(calc(var(--mx, 0) * ${c.depth * -9}px), calc(var(--my, 0) * ${c.depth * -9}px))`,
       }}
     >
-      <div className="circle-float absolute inset-0" style={{ "--float": c.float, animationDelay: `-${i * 1.7}s` }}>
-        {children}
+      <div className="absolute inset-0" style={fall}>
+        <div className="circle-float absolute inset-0" style={{ "--float": c.float, animationDelay: `-${i * 1.7}s` }}>
+          {children}
+        </div>
       </div>
     </div>
   );
