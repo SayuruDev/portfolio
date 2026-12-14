@@ -38,7 +38,8 @@ html {
 }
 
 body {
-  background: var(--paper);
+  /* No background here: the paper colour is on <html>, so coloured section fills (.section-fill)
+     can sit underneath the page content. */
   color: var(--ink);
   font-family: var(--font-jost), system-ui, sans-serif;
   overflow-x: hidden;
@@ -125,6 +126,20 @@ body {
   to { transform: translate(4px, 6px); }
 }
 
+/* Coloured section backgrounds sit on a layer underneath, so the hero circles falling down the page
+   (Circles.js) pass over the colour but stay under each section's text and cards. */
+.section-fill::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: var(--section-bg);
+}
+
+
+/* While the hero circles are falling they become the signature cluster themselves, so hide the
+   static copies (all but the pale ghost one, standing in for maroon on the maroon background). */
+.circles-fall .sig-circle:not(.sig-ghost) { visibility: hidden; }
 /* Contact: the hero circles pop back in, one by one, when the signature row is revealed. */
 .sig-circle {
   opacity: 0;

@@ -26,9 +26,9 @@ const wash = {
 
 const tones = {
   paper: { section: "border-line", gutter: "border-line" },
-  maroon: { section: "border-maroon bg-maroon text-paper", gutter: "border-paper/20" },
-  blush: { section: "border-blush bg-blush", gutter: "border-maroon/20" },
-  grey: { section: "border-grey bg-grey", gutter: "border-maroon/20" },
+  maroon: { section: "border-maroon text-paper", fill: "var(--maroon)", gutter: "border-paper/20" },
+  blush: { section: "border-blush", fill: "var(--blush)", gutter: "border-maroon/20" },
+  grey: { section: "border-grey", fill: "var(--grey)", gutter: "border-maroon/20" },
 };
 
 // The hero's circle layout in miniature, beside the signature in Contact. The maroon one would vanish on
@@ -59,7 +59,12 @@ function withBold(text) {
 function Section({ id, label, tone = "paper", dot = "maroon", className = "", children }) {
   const t = tones[tone];
   return (
-    <section id={id} className={`relative scroll-mt-16 border-t ${t.section} ${className}`}>
+    <section
+      id={id}
+      data-tone={tone}
+      className={`relative scroll-mt-16 border-t ${t.section} ${t.fill ? "section-fill" : ""} ${className}`}
+      style={t.fill ? { "--section-bg": t.fill } : undefined}
+    >
       <div className="mx-auto grid max-w-6xl md:grid-cols-[4rem_1fr]">
         <div className={`px-5 pt-14 md:border-r md:px-0 md:pt-0 ${t.gutter}`}>
           <div className="md:sticky md:top-16 md:flex md:flex-col md:items-center md:gap-5 md:py-14">
@@ -416,11 +421,11 @@ export default function Home() {
             </div>
             <div className="flex items-center gap-5 sm:justify-end">
               {/* The hero's circles, small, popping back in one by one: the page closes on the shapes it opened with. */}
-              <span aria-hidden="true" className="relative size-24 shrink-0">
+              <span aria-hidden="true" data-circle-landing className="relative size-24 shrink-0">
                 {signatureCircles.map((c, i) => (
                   <span
                     key={i}
-                    className="sig-circle absolute rounded-full"
+                    className={`sig-circle absolute rounded-full ${i === 0 ? "sig-ghost" : ""}`}
                     style={{
                       left: `${c.cx - c.r}%`,
                       top: `${c.cy - c.r}%`,
