@@ -214,3 +214,332 @@ body {
   .reveal { opacity: 1; transform: none; }
   .sig-circle { opacity: 0.92; transform: none; }
 }
+
+/* The pink creature in the corner (Critter.js): breathes and blinks; opens wide when a bite is on its
+   way, then chomps with happy eyes, rosy cheeks and a heart. */
+.critter-body {
+  transform-origin: 50% 100%;
+  animation: critter-breathe 3.2s ease-in-out infinite;
+}
+.critter-eyes,
+.critter-mouth,
+.critter-cheeks {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+.critter-mouth { transform-origin: center top; transition: transform 0.25s ease-out; }
+.critter-eyes { animation: critter-blink 4.5s infinite; }
+.critter-happy { opacity: 0; transition: opacity 0.15s; }
+.critter-cheeks { opacity: 0.55; transition: opacity 0.3s, transform 0.3s; }
+.critter-heart { opacity: 0; transform: translateX(-50%); }
+
+.critter.is-hungry .critter-mouth { transform: scale(1.25, 1.35); }
+.critter.is-happy .critter-eyes { opacity: 0; animation: none; }
+.critter.is-happy .critter-happy { opacity: 1; }
+.critter.is-happy .critter-cheeks { opacity: 0.95; transform: scale(1.15); }
+.critter.is-eating .critter-body { animation: critter-munch 0.9s ease-in-out; }
+.critter.is-eating .critter-mouth { animation: critter-chomp 0.9s ease-in-out; }
+.critter.is-eating .critter-heart { animation: critter-heart 1.3s 0.35s ease-out both; }
+
+@keyframes critter-breathe {
+  50% { transform: scale(1.03, 0.97); }
+}
+@keyframes critter-blink {
+  0%, 92%, 100% { transform: scaleY(1); }
+  95% { transform: scaleY(0.1); }
+}
+@keyframes critter-chomp {
+  0% { transform: scale(1.25, 1.35); }
+  18%, 52% { transform: scale(0.9, 0.12); }
+  35%, 70% { transform: scale(1, 0.9); }
+  85% { transform: scale(0.95, 0.15); }
+  100% { transform: scale(1); }
+}
+@keyframes critter-munch {
+  0% { transform: scale(1); }
+  18%, 52% { transform: scale(1.08, 0.92); }
+  35%, 70% { transform: scale(0.97, 1.04); }
+  85% { transform: scale(1.05, 0.95) translateY(0); }
+  92% { transform: scale(1) translateY(-6%); }
+  100% { transform: scale(1); }
+}
+@keyframes critter-heart {
+  0% { opacity: 0; transform: translate(-50%, 6px) scale(0.4); }
+  25% { opacity: 1; transform: translate(-50%, -6px) scale(1.1); }
+  100% { opacity: 0; transform: translate(-30%, -34px) scale(0.9); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .critter-body,
+  .critter-eyes { animation: none; }
+}
+
+/* Its colours all come from --critter: maroon to start, then the colour of whatever circle it last ate. */
+.critter { --critter: #b48f96; }
+.critter-skin { fill: var(--critter); }
+.critter-limb { fill: color-mix(in srgb, var(--critter) 85%, black); }
+.critter-line { stroke: color-mix(in srgb, var(--critter) 35%, #1c0f12); }
+.critter-ink { fill: color-mix(in srgb, var(--critter) 35%, #1c0f12); }
+.critter-shadow { fill: var(--critter); opacity: 0.25; }
+.critter-cheeks ellipse { fill: color-mix(in srgb, var(--critter) 50%, #ff6f8a); }
+.critter-mouth-in { fill: color-mix(in srgb, var(--critter) 35%, #3a0d18); }
+.critter-tongue { fill: color-mix(in srgb, var(--critter) 40%, #ff8496); }
+.critter-skin,
+.critter-limb,
+.critter-line,
+.critter-ink,
+.critter-shadow,
+.critter-cheeks ellipse,
+.critter-mouth-in,
+.critter-tongue {
+  transition: fill 0.5s ease, stroke 0.5s ease;
+}
+
+/* Its little acts (Critter.js sets data-act): the hello wave, fidgets and getting hungry. Plus the
+   entrance: it pops up from below the screen just after the page loads. */
+.critter { animation: critter-enter 0.8s 1.1s cubic-bezier(0.3, 1.4, 0.5, 1) both; }
+.critter-act,
+.critter-carry { transform-origin: 50% 100%; }
+.critter-arm-l,
+.critter-arm-r,
+.critter-look { transform-box: fill-box; }
+.critter-arm-l { transform-origin: 100% 40%; }
+.critter-arm-r { transform-origin: 0% 40%; }
+.critter-rumble { opacity: 0; }
+
+.critter-arm-wave { opacity: 0; transform-box: fill-box; transform-origin: 12% 50%; }
+.critter[data-act="wave"] .critter-arm-r { opacity: 0; }
+.critter[data-act="wave"] .critter-arm-wave { opacity: 1; animation: critter-wave 1.7s ease-in-out; }
+.critter[data-act="hop"] .critter-act { animation: critter-hop 0.8s ease-out; }
+.critter[data-act="tilt"] .critter-act { animation: critter-tilt 1.6s ease-in-out; }
+.critter[data-act="tilt"] .critter-look { animation: critter-glance 1.6s ease-in-out; }
+.critter[data-act="wiggle"] .critter-arm-l { animation: critter-wiggle-l 0.9s ease-in-out; }
+.critter[data-act="wiggle"] .critter-arm-r { animation: critter-wiggle-r 0.9s ease-in-out; }
+.critter[data-act="wiggle"] .critter-act { animation: critter-sway 0.9s ease-in-out; }
+.critter[data-act="yawn"] .critter-act { animation: critter-stretch 2.2s ease-in-out; }
+.critter[data-act="yawn"] .critter-eyes { animation: critter-yawn-eyes 2.2s ease-in-out; }
+.critter[data-act="yawn"] .critter-mouth { animation: critter-yawn-mouth 2.2s ease-in-out; }
+.critter[data-act="hungry"] .critter-look { animation: critter-look-around 2.6s ease-in-out; }
+.critter[data-act="hungry"] .critter-act { animation: critter-rumble 2.6s linear; }
+.critter[data-act="hungry"] .critter-rumble { animation: critter-rumble-lines 2.6s linear; }
+.critter[data-act="hungry"] .critter-mouth { animation: critter-pout 2.6s ease-in-out; }
+
+@keyframes critter-enter {
+  0% { transform: translateY(150%); }
+  100% { transform: translateY(0); }
+}
+@keyframes critter-wave {
+  0%, 100% { transform: none; }
+  15%, 45%, 75% { transform: translate(12px, -2px) rotate(-100deg); }
+  30%, 60% { transform: translate(12px, -2px) rotate(-65deg); }
+}
+@keyframes critter-hop {
+  0%, 100% { transform: none; }
+  15% { transform: scale(1.1, 0.88); }
+  40% { transform: translateY(-24%) scale(0.95, 1.06); }
+  68% { transform: translateY(0) scale(1.1, 0.9); }
+  84% { transform: scale(0.98, 1.02); }
+}
+@keyframes critter-tilt {
+  0%, 100% { transform: none; }
+  25%, 65% { transform: rotate(-9deg); }
+}
+@keyframes critter-glance {
+  0%, 100% { transform: none; }
+  25%, 65% { transform: translate(-3px, -1px); }
+}
+@keyframes critter-wiggle-l {
+  0%, 100% { transform: none; }
+  20%, 60% { transform: translate(-3px, 1px) rotate(-35deg); }
+  40%, 80% { transform: translate(-3px, 0) rotate(15deg); }
+}
+@keyframes critter-wiggle-r {
+  0%, 100% { transform: none; }
+  20%, 60% { transform: translate(3px, 1px) rotate(35deg); }
+  40%, 80% { transform: translate(3px, 0) rotate(-15deg); }
+}
+@keyframes critter-sway {
+  0%, 100% { transform: none; }
+  25%, 75% { transform: rotate(3deg); }
+  50% { transform: rotate(-3deg); }
+}
+@keyframes critter-stretch {
+  0%, 100% { transform: none; }
+  25%, 70% { transform: scale(0.96, 1.06); }
+}
+@keyframes critter-yawn-eyes {
+  0%, 100% { transform: none; }
+  20%, 78% { transform: scaleY(0.12); }
+}
+@keyframes critter-yawn-mouth {
+  0%, 100% { transform: none; }
+  25%, 70% { transform: scale(0.75, 1.75); }
+}
+@keyframes critter-look-around {
+  0%, 100% { transform: none; }
+  12%, 30% { transform: translateX(-5px); }
+  42%, 60% { transform: translateX(5px); }
+  72% { transform: none; }
+}
+@keyframes critter-rumble {
+  0%, 72%, 100% { transform: none; }
+  76%, 84%, 92% { transform: translateX(-2.5%) rotate(-1deg); }
+  80%, 88%, 96% { transform: translateX(2.5%) rotate(1deg); }
+}
+@keyframes critter-rumble-lines {
+  0%, 70%, 100% { opacity: 0; }
+  76%, 94% { opacity: 1; }
+}
+@keyframes critter-pout {
+  0%, 100% { transform: none; }
+  10%, 90% { transform: scale(0.75, 0.55); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .critter { animation: none; }
+}
+
+/* Sleep (Critter.js adds .is-asleep after 10 idle seconds): eyes shut, a small mouth, slow deep
+   breaths and z's drifting up. Waking up is a quick wide-eyed blink. */
+.critter-zzz { color: color-mix(in srgb, var(--critter) 45%, #1c0f12); }
+.critter-zzz span {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  opacity: 0;
+}
+.critter-zzz span:nth-child(1) { font-size: 0.8rem; }
+.critter-zzz span:nth-child(2) { font-size: 1rem; }
+.critter-zzz span:nth-child(3) { font-size: 1.2rem; }
+.critter.is-asleep .critter-zzz span { animation: critter-z 3s ease-out infinite; }
+.critter.is-asleep .critter-zzz span:nth-child(2) { animation-delay: 1s; }
+.critter.is-asleep .critter-zzz span:nth-child(3) { animation-delay: 2s; }
+.critter.is-asleep .critter-eyes { animation: none; transform: scaleY(0.12); }
+.critter.is-asleep .critter-mouth { transform: scale(0.45, 0.3); }
+.critter.is-asleep .critter-body { animation: critter-breathe-deep 3.6s ease-in-out infinite; }
+.critter.is-asleep .critter-cheeks { opacity: 0.8; }
+.critter-eyes { transition: transform 0.4s ease; }
+.critter.is-waking .critter-eyes { animation: critter-startle 0.7s ease-out; }
+
+@keyframes critter-z {
+  0% { opacity: 0; transform: translate(0, 0) rotate(-10deg); }
+  20% { opacity: 1; }
+  100% { opacity: 0; transform: translate(14px, -34px) rotate(12deg); }
+}
+@keyframes critter-breathe-deep {
+  50% { transform: scale(1.05, 0.94); }
+}
+@keyframes critter-startle {
+  0% { transform: scaleY(0.12); }
+  35% { transform: scale(1.3); }
+  60% { transform: scale(1.3); }
+  100% { transform: none; }
+}
+
+/* Petting, the boop, outfits by section and the Contact excitement (Critter.js). Only the creature's
+   own shapes catch the mouse, so it never blocks the page around it. */
+.critter-lean {
+  cursor: pointer;
+  transform: rotate(var(--lean, 0deg));
+  transform-origin: 50% 100%;
+  transition: transform 0.35s cubic-bezier(0.3, 1.4, 0.5, 1);
+}
+.critter-body * { pointer-events: visiblePainted; }
+:is(.critter-shadow, .critter-rumble, .critter-gear, .critter-arm-point, .critter-arm-wave),
+:is(.critter-rumble, .critter-gear, .critter-arm-point, .critter-arm-wave) * { pointer-events: none; }
+.critter.is-petted .critter-eyes { opacity: 0; animation: none; }
+.critter.is-petted .critter-happy { opacity: 1; }
+.critter.is-petted .critter-cheeks { opacity: 1; transform: scale(1.25); }
+
+.critter[data-act="boop"] .critter-act { animation: critter-boop 0.9s ease-out; }
+
+.critter-arm-point { opacity: 0; transform-box: fill-box; transform-origin: 88% 50%; }
+.critter[data-act="excited"] .critter-arm-l { opacity: 0; }
+.critter[data-act="excited"] .critter-arm-point { opacity: 1; animation: critter-point 2.4s ease-in-out; }
+.critter[data-act="excited"] .critter-act { animation: critter-excited 2.4s ease-out; }
+
+.critter-gear {
+  opacity: 0;
+  transform: translateY(-6px) scale(0.6);
+  transform-box: fill-box;
+  transform-origin: center;
+  transition: opacity 0.25s ease, transform 0.45s cubic-bezier(0.3, 1.6, 0.5, 1);
+}
+.critter[data-outfit="experience"] .critter-gear-glasses,
+.critter[data-outfit="projects"] .critter-gear-hat,
+.critter[data-outfit="contact"] .critter-gear-letter {
+  opacity: 1;
+  transform: none;
+}
+
+@keyframes critter-boop {
+  0%, 100% { transform: none; }
+  12% { transform: scale(1.16, 0.8); }
+  30% { transform: translateY(-14%) scale(0.94, 1.06); }
+  46% { transform: translateY(0) scale(1.07, 0.93); }
+  62% { transform: translateY(-7%) rotate(-3deg); }
+  78% { transform: translateY(0) scale(1.03, 0.97) rotate(2deg); }
+}
+@keyframes critter-excited {
+  0%, 30%, 60%, 100% { transform: none; }
+  15%, 45% { transform: translateY(-18%) scale(0.95, 1.06); }
+  25%, 55% { transform: scale(1.08, 0.92); }
+}
+@keyframes critter-point {
+  0%, 100% { transform: none; }
+  15%, 85% { transform: translate(-10px, -6px) rotate(75deg); }
+  40%, 60% { transform: translate(-10px, -6px) rotate(88deg); }
+  50%, 70% { transform: translate(-10px, -6px) rotate(75deg); }
+}
+
+/* Growing and the baby (Critter.js). Each bubble makes it a little bigger (--grow), growing up and
+   left from the corner. After the tenth, a baby hops out from behind it and sits to its left: it
+   shares its colour and moods (happy, sleepy, chomping, yawning), copies its hops a beat later and
+   shuffles about on its own. */
+.critter {
+  transform-origin: 100% 100%;
+  scale: var(--grow, 1);
+  transition: scale 0.6s cubic-bezier(0.3, 1.6, 0.5, 1);
+}
+.critter-carry { position: relative; }
+.critter-baby {
+  position: absolute;
+  left: -52%;
+  bottom: 0;
+  width: 46%;
+  pointer-events: none;
+  opacity: 0;
+  transform-origin: 50% 100%;
+}
+.critter.has-baby .critter-baby {
+  opacity: 1;
+  animation: critter-baby-arrive 0.9s cubic-bezier(0.3, 1.2, 0.5, 1) both;
+}
+.critter-baby-shuffle { transform-origin: 50% 100%; }
+.critter.has-baby .critter-baby-shuffle { animation: critter-baby-shuffle 6s 1s ease-in-out infinite; }
+.critter-baby-body {
+  transform-origin: 50% 100%;
+  animation: critter-breathe 2.4s ease-in-out infinite;
+}
+.critter-baby .critter-eyes { animation-delay: -1.7s; }
+.critter-baby.is-hopping .critter-baby-body { animation: critter-hop 0.8s ease-out; }
+
+@keyframes critter-baby-arrive {
+  0% { opacity: 0; transform: translate(110%, 10%) scale(0); }
+  45% { opacity: 1; transform: translate(40%, -70%) scale(0.9); }
+  75% { transform: translate(0, 0) scale(1.15, 0.85); }
+  88% { transform: scale(0.95, 1.05); }
+  100% { opacity: 1; transform: none; }
+}
+@keyframes critter-baby-shuffle {
+  0%, 100% { transform: none; }
+  15% { transform: translateX(-14%) rotate(-4deg); }
+  25% { transform: translateX(-14%); }
+  45% { transform: translateX(6%) rotate(3deg); }
+  55% { transform: translateX(6%); }
+  70% { transform: translateY(-10%); }
+  76% { transform: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .critter.has-baby .critter-baby,
+  .critter.has-baby .critter-baby-shuffle,
+  .critter-baby-body { animation: none; }
+}

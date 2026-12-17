@@ -2,6 +2,7 @@ import { about, experience, profile, projects, roles, services, skills } from ".
 import Arrow from "./components/Arrow";
 import Circles from "./components/Circles";
 import CopyEmail from "./components/CopyEmail";
+import Critter from "./components/Critter";
 import Gallery from "./components/Gallery";
 import Header from "./components/Header";
 import Reveal from "./components/Reveal";
@@ -442,6 +443,8 @@ export default function Home() {
           </Reveal>
         </Section>
       </main>
+
+      <Critter />
 
       <footer className="bg-navy text-paper">
         <div className="mx-auto flex max-w-6xl flex-col gap-3 px-5 py-8 sm:flex-row sm:items-center sm:justify-between md:pl-28 md:pr-12">

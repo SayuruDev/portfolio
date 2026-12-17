@@ -65,9 +65,9 @@ export default function Circles() {
     // little cluster beside the signature in Contact ([data-circle-landing]), at its size.
     //
     // While roaming they also react: they pop when the mouse touches them (or on a click or tap) and
-    // grow back, bump each other instead of overlapping (not on phones), swap colour over a section of
-    // their own colour, and the nearest one drifts over to a link or button you hover. Each circle has
-    // a small spring offset that those push and pull; it always settles back onto the scroll path.
+    // grow back, bump each other instead of overlapping (not on phones), and swap colour over a section
+    // of their own colour. Each circle has a small spring offset that bumps push; it always settles back
+    // onto the scroll path.
     const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const root = document.documentElement;
     const sections = [...document.querySelectorAll("section[data-tone]")];
@@ -76,7 +76,6 @@ export default function Circles() {
     let fills = readFills();
     const state = circles.map(() => ({ ox: 0, oy: 0, vx: 0, vy: 0, x: 0, y: 0, r: 0, pop: null, color: "" }));
     const mouse = { x: -9999, y: -9999 };
-    let curious = null; // { el, index }: a hovered link and the circle drifting to it
     let frame = 0;
 
     function tick(now) {
@@ -134,36 +133,8 @@ export default function Circles() {
         };
       });
 
-      // Forces on the spring offsets.
-      const force = state.map((st, i) => {
-        const p = base[i];
-        let tx = 0;
-        let ty = 0; // where the spring pulls the offset to: home (0, 0) unless curious
-        let fx = 0;
-        let fy = 0;
-
-        // Curious: drift up beside the hovered link (not over it), at most ~280px off the path.
-        if (curious && curious.index === i && live > 0.5) {
-          const box = curious.el.getBoundingClientRect();
-          const cx = box.left + box.width / 2;
-          const cy = box.top + box.height / 2;
-          let dx = p.x - cx;
-          let dy = p.y - cy;
-          const d = Math.hypot(dx, dy) || 1;
-          // Just past the link's edge on the circle's side of it.
-          const gap = Math.hypot((dx / d) * (box.width / 2), (dy / d) * (box.height / 2)) + p.r + 14;
-          tx = cx + (dx / d) * gap - p.x;
-          ty = cy + (dy / d) * gap - p.y;
-          const far = Math.hypot(tx, ty);
-          if (far > 280) {
-            tx *= 280 / far;
-            ty *= 280 / far;
-          }
-        }
-        fx += (tx - st.ox) * 0.06;
-        fy += (ty - st.oy) * 0.06;
-        return [fx, fy];
-      });
+      // The spring always pulls the offset back to 0, onto the scroll path.
+      const force = state.map((st) => [-st.ox * 0.06, -st.oy * 0.06]);
 
       // Bump: push overlapping circles apart (desktop only; on phones they just roam).
       if (vw >= 768 && live > 0) {
@@ -287,6 +258,8 @@ export default function Circles() {
       document.body.append(burst);
       setTimeout(() => burst.remove(), 800);
       retheme(circles[i].tone, st.x, st.y);
+      // Let the creature in the corner (Critter.js) eat it.
+      window.dispatchEvent(new CustomEvent("circlepop", { detail: { x: st.x, y: st.y, color: st.color, tint: circles[i].color } }));
     }
 
     // The popped colour becomes the site's theme (see the html[data-theme] palettes in globals.css),
@@ -321,7 +294,7 @@ export default function Circles() {
 
     // Clicks and taps land on the page above the circles, so find a circle under them by position.
     function onPointerDown(e) {
-      if (e.target.closest?.("a, button, summary, input, textarea, label")) return;
+      if (e.target.closest?.("a, button, summary, input, textarea, label, .critter")) return;
       for (let i = state.length - 1; i >= 0; i--) {
         const st = state[i];
         if (st.pop === null && st.r > 0 && Math.hypot(e.clientX - st.x, e.clientY - st.y) < st.r) {
@@ -330,25 +303,6 @@ export default function Circles() {
         }
       }
     }
-    function onOver(e) {
-      const el = e.target.closest?.("main a, main button, main summary");
-      if (!el || curious?.el === el) return;
-      // The nearest circle gets curious.
-      const box = el.getBoundingClientRect();
-      let best = -1;
-      let bestD = Infinity;
-      state.forEach((st, i) => {
-        const d = Math.hypot(st.x - (box.left + box.width / 2), st.y - (box.top + box.height / 2));
-        if (st.pop === null && d < bestD) {
-          bestD = d;
-          best = i;
-        }
-      });
-      curious = best >= 0 ? { el, index: best } : null;
-    }
-    function onOut(e) {
-      if (curious && !curious.el.contains(e.relatedTarget)) curious = null;
-    }
 
     if (!still) {
       root.classList.add("circles-fall");
@@ -356,8 +310,6 @@ export default function Circles() {
       window.addEventListener("pointermove", onPointerMove);
       document.addEventListener("pointerleave", onPointerLeave);
       window.addEventListener("pointerdown", onPointerDown);
-      document.addEventListener("pointerover", onOver);
-      document.addEventListener("pointerout", onOut);
     }
 
     return () => {
@@ -365,8 +317,6 @@ export default function Circles() {
       window.removeEventListener("pointermove", onPointerMove);
       document.removeEventListener("pointerleave", onPointerLeave);
       window.removeEventListener("pointerdown", onPointerDown);
-      document.removeEventListener("pointerover", onOver);
-      document.removeEventListener("pointerout", onOut);
       cancelAnimationFrame(frame);
       root.classList.remove("circles-fall");
     };
