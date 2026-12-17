@@ -77,7 +77,7 @@ export const skills = [
   },
   {
     group: "Tools",
-    items: ["Git/GitHub", "Figma", "Postman", "JIRA", "Selenium", "JUnit", "WordPress", "Power BI"],
+    items: ["Git/GitHub", "Figma", "Postman", "JIRA", "Puppeteer", "Selenium", "JUnit", "WordPress", "Power BI"],
   },
 ];
 
@@ -168,9 +168,10 @@ export const experience = [
     place: "Toronto, ON",
     points: [
       "Helped build the flagship **Next.js platform**, one codebase powering the **internal CRM** and **client-facing legal and corporate portals**, including **authentication and role-based access control**.",
-      "Built and shipped the company's **mobile app from the ground up** in **React Native and Expo** for **iOS and Android**.",
-      "Developed **REST endpoints** and features across the case lifecycle, including **region-based lawyer suggestions**, **CVOR point calculation**, **secure messaging** and notifications.",
-      "Optimized data-heavy views serving **10K+ case records** with **lazy loading and asset optimization**, **significantly cutting load times**.",
+      "Built and shipped the company's **mobile app from the ground up** in **React Native and Expo**, launched on the **App Store and Google Play** and used by **hundreds of people daily**.",
+      "Developed **REST API endpoints** across the case lifecycle, from ticket submission and case tracking to lawyer case selection, status updates and resolution.",
+      "Built features including **region-based lawyer suggestions**, **CVOR point calculation**, plea deal tracking, **secure messaging**, notifications and an events calendar.",
+      "Optimized data-heavy views serving **10K+ case records** with **server-side pagination**, faster database queries, **React memoization** and lazy loading, **significantly cutting load times**.",
     ],
   },
   {
@@ -179,8 +180,8 @@ export const experience = [
     company: "Civiconnect",
     place: "Ontario, Canada",
     points: [
-      "Built **Pancake**, a **full-stack productivity tracker** for a client, using **Next.js, Node.js and Strapi CMS**.",
-      "Added **collaboration features**: shared tasks, messaging, reminders, notifications and a **leaderboard**.",
+      "Built **Pancake**, a **full-stack productivity tracker** for a client, using **Next.js, Node.js and Strapi CMS**, with secure authentication, task and habit tracking and focus timers.",
+      "Added **collaboration features**: tasks co-owned by multiple users, messaging, reminders, notifications and a **leaderboard**.",
       "Designed **Figma wireframes** and a **responsive data-visualization dashboard**.",
     ],
   },
@@ -211,7 +212,7 @@ export const projects = [
     kind: "Legal-tech platform · Web & mobile",
     year: "2026",
     description:
-      "A platform that connects drivers and transportation companies with lawyers to dispute traffic tickets, in three steps: submit, connect, pay. I helped build the Next.js platform behind the internal CRM and the corporate and attorney portals, and built the iOS and Android app from scratch. Features I worked on include plea deal tracking, region-based lawyer suggestions, CVOR point calculation, billing, secure messaging and an events calendar.",
+      "A platform that connects drivers and transportation companies with lawyers to dispute traffic tickets, in three steps: submit, connect, pay. I helped build the Next.js platform behind the internal CRM and the corporate and attorney portals, and built the mobile app from scratch, now on the App Store and Google Play with hundreds of daily users. Features I worked on include ticket submission and case tracking, plea deal tracking, region-based lawyer suggestions, CVOR point calculation, billing, secure messaging and an events calendar, plus speeding up views that serve 10K+ case records.",
     tags: ["Next.js", "React Native", "Expo", "REST APIs", "RBAC"],
     href: "",
     color: "navy",
@@ -223,11 +224,25 @@ export const projects = [
     ],
   },
   {
+    title: "YorkU Elective Planner",
+    kind: "Course planner · Web app",
+    year: "2026",
+    description:
+      "A Next.js app that finds York University electives that fit around a student's schedule, out of 6,400+ courses. A Puppeteer scraper signs in to York's course system to pull each term's timetables, and a parser turns them, cross-listings included, into structured JSON. Students upload a screenshot of their timetable, which is read with OCR (Tesseract.js) after some image cleanup, or import an .ics or CSV file, then drag over times they want to keep free. Every section is checked against their week, so only courses whose lectures, tutorials and labs all fit are shown, with filters for term, format, credits and subject, prerequisites picked out of course descriptions, and degree-requirement matching like BSc non-science.",
+    tags: ["Next.js", "React", "Tailwind CSS", "Puppeteer", "Tesseract.js"],
+    href: "",
+    color: "peach",
+    images: [
+      { src: "/projects/elective-planner/timetable.png", label: "Your timetable", caption: "Timetable read from a screenshot, with times blocked off" },
+      { src: "/projects/elective-planner/electives.png", label: "Electives that fit", caption: "Electives that fit the week, with term, format and credit filters" },
+    ],
+  },
+  {
     title: "Pancake",
     kind: "Productivity app · Client work",
     year: "2025",
     description:
-      "A full-stack productivity tracker built for a client at Civiconnect, with tasks, habits and in-app focus timers. Users can co-own shared tasks, message each other and compete on a leaderboard, and a dashboard charts streaks and session history.",
+      "A full-stack productivity tracker built for a client at Civiconnect, with secure sign-in, tasks, habits and in-app focus timers. Users can co-own shared tasks, message each other and compete on a leaderboard, and a dashboard charts streaks and session history.",
     tags: ["Next.js", "Node.js", "Strapi", "Figma"],
     href: "",
     color: "maroon",
@@ -242,8 +257,8 @@ export const projects = [
     kind: "E-commerce",
     year: "2025",
     description:
-      "A full-stack MERN store with JWT authentication, Stripe checkout, order tracking and product recommendations based on cart history. It also has colour and category filters, price sorting, a live cart, a sale page and an admin dashboard.",
-    tags: ["React", "Redux", "Node.js", "Express", "MongoDB", "Stripe"],
+      "A full-stack MERN store with JWT authentication, Stripe checkout with webhooks to confirm payments, and order tracking. Shoppers get search, category and colour filters, price sorting, size and colour options, a live cart, a wishlist, reviews and ratings, a sale page and recommendations based on their cart history, with stock tracked per size and colour. A role-protected admin dashboard handles products with Cloudinary image uploads, order status, earnings and sales.",
+    tags: ["React", "Redux", "Node.js", "Express", "MongoDB", "Stripe", "Cloudinary"],
     href: "",
     color: "peach",
     images: [
@@ -258,7 +273,7 @@ export const projects = [
     kind: "React Native app · Matching backend",
     year: "2024",
     description:
-      "A React Native app that pairs students as friends. On the backend, a Python matching service scores every pair of students on overlapping class gaps and shared interests, then runs the Hungarian algorithm to find the optimal one-to-one matching so every student gets a strong match. Firebase handles authentication, stores schedules and events, and powers real-time messaging.",
+      "A cross-platform app that matches students by class gaps and interests, shaped by user research. A Python matching service scores every pair from interest and personality questionnaires, using weighted two-way scoring from published research, then runs the Hungarian algorithm for the optimal one-to-one matching. Benchmarked on 2,500 simulated users, it gave significantly better matches than a greedy approach. The app has study-partner and social modes, event planning, schedule sharing and profiles with a match score bar, with Firebase for sign-in and real-time messaging.",
     tags: ["React Native", "Python", "Hungarian algorithm", "Firebase", "Expo"],
     href: "",
     color: "blush",

@@ -177,7 +177,7 @@ export default function Home() {
               <Reveal delay={200}>
                 <a
                   href={profile.resume}
-                  download
+                  download="Sayuru_Samarawickrama_Resume.pdf"
                   className="group/cv mt-4 inline-flex items-center gap-3 rounded-full border border-maroon/40 py-2 pl-2 pr-6 text-base font-medium tracking-wide text-maroon transition-all duration-300 hover:-translate-y-0.5 hover:border-maroon hover:bg-maroon hover:text-paper"
                 >
                   <span className="grid h-9 w-9 place-items-center rounded-full bg-maroon text-paper transition-colors duration-300 group-hover/cv:bg-paper group-hover/cv:text-maroon">

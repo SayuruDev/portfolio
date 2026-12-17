@@ -110,7 +110,7 @@ export default function Header({ name, surname, resume }) {
           {resume && (
             <a
               href={resume}
-              download
+              download="Sayuru_Samarawickrama_Resume.pdf"
               className="ml-1 hidden items-center gap-2 rounded-full bg-paper px-4 py-2 text-[0.9rem] font-semibold text-maroon transition-colors duration-300 hover:bg-paper/85 sm:inline-flex"
             >
               <svg viewBox="0 0 20 20" className="h-4 w-4" aria-hidden="true">
