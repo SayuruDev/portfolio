@@ -9,6 +9,14 @@ import { useEffect, useRef } from "react";
 // Circles.js announces each pop with a "circlepop" event: { x, y, color }.
 
 // The darker circles (maroon, navy) are lightened on the creature so its face stays easy to see.
+// Where the babies sit, in the order they arrive.
+const babySlots = [
+  { left: "-50%", width: "46%", from: "167%", shuffle: "1s", pace: "6s" },
+  { left: "-96%", width: "42%", from: "298%", shuffle: "2.4s", pace: "7s" },
+  { left: "-140%", width: "44%", from: "382%", shuffle: "0.5s", pace: "6.5s" },
+  { left: "-182%", width: "40%", from: "530%", shuffle: "3.1s", pace: "7.5s" },
+];
+
 const lighter = { "#94606a": "#b48f96", "#344768": "#6b7c9b" };
 
 export default function Critter() {
@@ -30,10 +38,111 @@ export default function Critter() {
       critter.classList.add("is-eating", "is-happy");
       clearTimeout(happy);
       happy = setTimeout(() => critter.classList.remove("is-eating", "is-happy"), 1700);
-      // It grows a little with every bubble (up to half as big again), and the tenth brings a baby.
+      // It grows a little with every bubble. Every fifth makes it burst: it swells, explodes, reforms
+      // at its normal size and starts growing again, while tiny creatures rain down like confetti. Each
+      // burst brings one more baby, up to four.
       bites++;
-      critter.style.setProperty("--grow", Math.min(1.5, 1 + bites * 0.05).toFixed(2));
-      if (bites === 10) critter.classList.add("has-baby");
+      if (bites % 5 === 0) return burst();
+      critter.style.setProperty("--grow", (1 + (bites % 5) * 0.1).toFixed(2));
+    }
+
+    const bursting = [];
+    function addBaby() {
+      critter.querySelector(".critter-baby:not(.is-here)")?.classList.add("is-here");
+    }
+    function burst() {
+      critter.style.setProperty("--grow", "1.5");
+      if (still) {
+        critter.style.setProperty("--grow", "1");
+        addBaby();
+        return;
+      }
+      critter.classList.add("is-bursting");
+      bursting.push(
+        setTimeout(() => {
+          const box = critter.querySelector(".critter-lean").getBoundingClientRect();
+          const color = getComputedStyle(critter).getPropertyValue("--critter").trim() || "#b48f96";
+          explode(box.left + box.width / 2, box.top + box.height * 0.55, box.width / 2, color);
+          critter.classList.remove("is-bursting");
+          critter.classList.add("is-reforming", "is-happy");
+          addBaby();
+          critter.style.setProperty("--grow", "1");
+          confetti();
+        }, 750),
+        setTimeout(() => critter.classList.remove("is-reforming"), 1500),
+        setTimeout(() => critter.classList.remove("is-happy"), 2600)
+      );
+    }
+
+    // The explosion: a flash, a ring and a splash of drops in its colour.
+    function explode(x, y, r, color) {
+      const layer = document.createElement("div");
+      layer.setAttribute("aria-hidden", "true");
+      layer.style.cssText = `position:fixed;left:${x}px;top:${y}px;z-index:45;pointer-events:none;`;
+      const flash = document.createElement("div");
+      flash.style.cssText = `position:absolute;left:${-r}px;top:${-r}px;width:${r * 2}px;height:${r * 2}px;border-radius:9999px;background:#fff;`;
+      layer.append(flash);
+      flash.animate([{ transform: "scale(0.6)", opacity: 0.9 }, { transform: "scale(1.8)", opacity: 0 }], { duration: 400, easing: "ease-out", fill: "forwards" });
+      for (const [scale, width, delay] of [[2.4, 5, 0], [3.4, 3, 90]]) {
+        const ring = document.createElement("div");
+        ring.style.cssText = `position:absolute;left:${-r}px;top:${-r}px;width:${r * 2}px;height:${r * 2}px;border-radius:9999px;border:${width}px solid ${color};`;
+        layer.append(ring);
+        ring.animate([{ transform: "scale(0.7)", opacity: 1 }, { transform: `scale(${scale})`, opacity: 0 }], { duration: 650, delay, easing: "cubic-bezier(0.2, 0.7, 0.3, 1)", fill: "both" });
+      }
+      const drops = 16;
+      for (let k = 0; k < drops; k++) {
+        const size = r * (0.18 + Math.random() * 0.22);
+        const angle = (k / drops) * Math.PI * 2 + Math.random() * 0.3;
+        const reach = r * (2 + Math.random() * 1.6);
+        const drop = document.createElement("div");
+        drop.style.cssText = `position:absolute;left:${-size / 2}px;top:${-size / 2}px;width:${size}px;height:${size}px;border-radius:9999px;background:${color};`;
+        layer.append(drop);
+        drop.animate(
+          [
+            { transform: "translate(0, 0) scale(1)", opacity: 1 },
+            { transform: `translate(${Math.cos(angle) * reach}px, ${Math.sin(angle) * reach + r * 0.8}px) scale(0.3)`, opacity: 0 },
+          ],
+          { duration: 700 + Math.random() * 300, easing: "cubic-bezier(0.15, 0.8, 0.4, 1)", fill: "forwards" }
+        );
+      }
+      document.body.append(layer);
+      setTimeout(() => layer.remove(), 1200);
+    }
+
+    // Confetti: small flat circles in the hero's colours, drifting down the screen and swaying
+    // side to side, see-through like the roaming circles.
+    function confetti() {
+      const colors = ["#94606a", "#344768", "#dfa390", "#dbc1c1", "#d4d0cb"];
+      const layer = document.createElement("div");
+      layer.setAttribute("aria-hidden", "true");
+      layer.style.cssText = "position:fixed;inset:0;z-index:55;pointer-events:none;overflow:hidden;";
+      const h = window.innerHeight;
+      const count = window.innerWidth < 640 ? 26 : 50;
+      let longest = 0;
+      for (let k = 0; k < count; k++) {
+        const size = 8 + Math.random() ** 1.5 * 26;
+        const dot = document.createElement("div");
+        dot.style.cssText = `position:absolute;left:${Math.random() * 100}%;top:${-size - 10}px;width:${size}px;height:${size}px;border-radius:9999px;background:${colors[k % colors.length]};mix-blend-mode:multiply;`;
+        layer.append(dot);
+        const sway = 20 + Math.random() * 40;
+        const side = Math.random() < 0.5 ? -1 : 1;
+        const fade = 0.55 + Math.random() * 0.35;
+        const duration = 3200 + Math.random() * 2300;
+        const delay = Math.random() * 1200;
+        longest = Math.max(longest, duration + delay);
+        dot.animate(
+          [
+            { transform: "translate(0, 0)", opacity: 0, easing: "ease-in-out" },
+            { transform: `translate(${side * sway}px, ${h * 0.25}px)`, opacity: fade, offset: 0.25, easing: "ease-in-out" },
+            { transform: `translate(${-side * sway}px, ${h * 0.5}px)`, opacity: fade, offset: 0.5, easing: "ease-in-out" },
+            { transform: `translate(${side * sway}px, ${h * 0.75}px)`, opacity: fade, offset: 0.75, easing: "ease-in-out" },
+            { transform: `translate(0, ${h + size + 20}px)`, opacity: fade * 0.6 },
+          ],
+          { duration, delay, easing: "linear", fill: "both" }
+        );
+      }
+      document.body.append(layer);
+      setTimeout(() => layer.remove(), longest + 200);
     }
 
     function onPop(e) {
@@ -87,15 +196,16 @@ export default function Critter() {
       delete critter.dataset.act;
       void critter.getBoundingClientRect();
       critter.dataset.act = name;
-      // The baby (once it's here) copies the bouncy ones a beat later.
-      const baby = critter.querySelector(".critter-baby");
-      if (baby && critter.classList.contains("has-baby") && ["hop", "boop", "excited", "wiggle", "wave"].includes(name)) {
-        setTimeout(() => {
-          baby.classList.remove("is-hopping");
-          void baby.getBoundingClientRect();
-          baby.classList.add("is-hopping");
-          setTimeout(() => baby.classList.remove("is-hopping"), 800);
-        }, 220);
+      // The babies copy the bouncy ones, one after another, a beat later.
+      if (["hop", "boop", "excited", "wiggle", "wave"].includes(name)) {
+        critter.querySelectorAll(".critter-baby.is-here").forEach((baby, i) => {
+          setTimeout(() => {
+            baby.classList.remove("is-hopping");
+            void baby.getBoundingClientRect();
+            baby.classList.add("is-hopping");
+            setTimeout(() => baby.classList.remove("is-hopping"), 800);
+          }, 220 + i * 140);
+        });
       }
       acting = true;
       clearTimeout(actTimer);
@@ -279,6 +389,7 @@ export default function Critter() {
       window.removeEventListener("scroll", onScroll);
       cancelAnimationFrame(frame);
       clearTimeout(happy);
+      bursting.forEach(clearTimeout);
       clearTimeout(actTimer);
       clearTimeout(hello);
       clearTimeout(fidgetTimer);
@@ -311,42 +422,11 @@ export default function Critter() {
       </svg>
       {/* Layers, outside in: scroll squish (carry), little acts (act), then breathing and munching. */}
       <div className="critter-carry">
-      {/* The baby: pops out after the tenth bubble and sits beside it, copying its moods and hops. */}
-      <div className="critter-baby">
-        <div className="critter-baby-shuffle">
-          <svg viewBox="0 0 120 112" className="critter-baby-body block w-full overflow-visible">
-            <ellipse cx="60" cy="107" rx="34" ry="4" className="critter-shadow" />
-            <ellipse cx="16" cy="72" rx="9" ry="7" transform="rotate(-25 16 72)" className="critter-limb critter-line" strokeWidth="4" />
-            <ellipse cx="104" cy="72" rx="9" ry="7" transform="rotate(25 104 72)" className="critter-limb critter-line" strokeWidth="4" />
-            <ellipse cx="44" cy="101" rx="11" ry="7" className="critter-limb critter-line" strokeWidth="4" />
-            <ellipse cx="76" cy="101" rx="11" ry="7" className="critter-limb critter-line" strokeWidth="4" />
-            <path
-              d="M60 18C92 18 106 44 106 68C106 90 89 101 60 101C31 101 14 90 14 68C14 44 28 18 60 18Z"
-              className="critter-skin critter-line"
-              strokeWidth="4"
-            />
-            <ellipse cx="38" cy="36" rx="7" ry="4.5" transform="rotate(-30 38 36)" fill="#fff" opacity="0.85" />
-            {/* A little tuft on top */}
-            <path d="M56 19Q57 9 64 8Q60 13 63 19" className="critter-skin critter-line" strokeWidth="3.5" strokeLinejoin="round" />
-            <g className="critter-cheeks">
-              <ellipse cx="30" cy="76" rx="9" ry="5" />
-              <ellipse cx="90" cy="76" rx="9" ry="5" />
-            </g>
-            <g className="critter-eyes">
-              <ellipse cx="42" cy="63" rx="9" ry="10" className="critter-ink" />
-              <ellipse cx="78" cy="63" rx="9" ry="10" className="critter-ink" />
-              <circle cx="45" cy="58.5" r="3.4" fill="#fff" />
-              <circle cx="81" cy="58.5" r="3.4" fill="#fff" />
-            </g>
-            <g className="critter-happy critter-line" fill="none" strokeWidth="4.5" strokeLinecap="round">
-              <path d="M33 65Q42 54 51 65" />
-              <path d="M69 65Q78 54 87 65" />
-            </g>
-            {/* A small "w" smile */}
-            <path d="M50 79Q55 85 60 79Q65 85 70 79" fill="none" className="critter-line" strokeWidth="4" strokeLinecap="round" strokeLinejoin="round" />
-          </svg>
-        </div>
-      </div>
+      {/* The babies: one more flies out with every fifth bubble, up to four, and they sit in a row to
+          its left, copying its moods and hops. */}
+      {babySlots.map((slot, i) => (
+        <Baby key={i} {...slot} />
+      ))}
       <div className="critter-lean">
       <div className="critter-act">
       <svg viewBox="0 0 120 112" className="critter-body block w-full overflow-visible">
@@ -447,6 +527,52 @@ export default function Critter() {
       </svg>
       </div>
       </div>
+      </div>
+    </div>
+  );
+}
+
+// One baby: a smaller, rounder copy with a tuft, big eyes and a "w" smile. `left` and `width` place it
+// (as a share of the parent's width), `from` is how far it flies in from the parent, and `shuffle` and
+// `pace` set its own little side-to-side shuffle so they don't move in lockstep.
+function Baby({ left, width, from, shuffle, pace }) {
+  return (
+    <div
+      className="critter-baby"
+      style={{ left, width, "--from": from, "--shuffle-delay": shuffle, "--shuffle-pace": pace }}
+    >
+      <div className="critter-baby-shuffle">
+        <svg viewBox="0 0 120 112" className="critter-baby-body block w-full overflow-visible">
+          <ellipse cx="60" cy="107" rx="34" ry="4" className="critter-shadow" />
+          <ellipse cx="16" cy="72" rx="9" ry="7" transform="rotate(-25 16 72)" className="critter-limb critter-line" strokeWidth="4" />
+          <ellipse cx="104" cy="72" rx="9" ry="7" transform="rotate(25 104 72)" className="critter-limb critter-line" strokeWidth="4" />
+          <ellipse cx="44" cy="101" rx="11" ry="7" className="critter-limb critter-line" strokeWidth="4" />
+          <ellipse cx="76" cy="101" rx="11" ry="7" className="critter-limb critter-line" strokeWidth="4" />
+          <path
+            d="M60 18C92 18 106 44 106 68C106 90 89 101 60 101C31 101 14 90 14 68C14 44 28 18 60 18Z"
+            className="critter-skin critter-line"
+            strokeWidth="4"
+          />
+          <ellipse cx="38" cy="36" rx="7" ry="4.5" transform="rotate(-30 38 36)" fill="#fff" opacity="0.85" />
+          {/* A little tuft on top */}
+          <path d="M56 19Q57 9 64 8Q60 13 63 19" className="critter-skin critter-line" strokeWidth="3.5" strokeLinejoin="round" />
+          <g className="critter-cheeks">
+            <ellipse cx="30" cy="76" rx="9" ry="5" />
+            <ellipse cx="90" cy="76" rx="9" ry="5" />
+          </g>
+          <g className="critter-eyes">
+            <ellipse cx="42" cy="63" rx="9" ry="10" className="critter-ink" />
+            <ellipse cx="78" cy="63" rx="9" ry="10" className="critter-ink" />
+            <circle cx="45" cy="58.5" r="3.4" fill="#fff" />
+            <circle cx="81" cy="58.5" r="3.4" fill="#fff" />
+          </g>
+          <g className="critter-happy critter-line" fill="none" strokeWidth="4.5" strokeLinecap="round">
+            <path d="M33 65Q42 54 51 65" />
+            <path d="M69 65Q78 54 87 65" />
+          </g>
+          {/* A small "w" smile */}
+          <path d="M50 79Q55 85 60 79Q65 85 70 79" fill="none" className="critter-line" strokeWidth="4" strokeLinecap="round" strokeLinejoin="round" />
+        </svg>
       </div>
     </div>
   );

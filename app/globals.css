@@ -491,7 +491,7 @@ body {
 }
 
 /* Growing and the baby (Critter.js). Each bubble makes it a little bigger (--grow), growing up and
-   left from the corner. After the tenth, a baby hops out from behind it and sits to its left: it
+   left from the corner. Every fifth bubble a baby flies out (up to four) and sits in a row to its left: it
    shares its colour and moods (happy, sleepy, chomping, yawning), copies its hops a beat later and
    shuffles about on its own. */
 .critter {
@@ -502,19 +502,19 @@ body {
 .critter-carry { position: relative; }
 .critter-baby {
   position: absolute;
-  left: -52%;
   bottom: 0;
-  width: 46%;
   pointer-events: none;
   opacity: 0;
   transform-origin: 50% 100%;
 }
-.critter.has-baby .critter-baby {
+.critter-baby.is-here {
   opacity: 1;
   animation: critter-baby-arrive 0.9s cubic-bezier(0.3, 1.2, 0.5, 1) both;
 }
 .critter-baby-shuffle { transform-origin: 50% 100%; }
-.critter.has-baby .critter-baby-shuffle { animation: critter-baby-shuffle 6s 1s ease-in-out infinite; }
+.critter-baby.is-here .critter-baby-shuffle {
+  animation: critter-baby-shuffle var(--shuffle-pace, 6s) var(--shuffle-delay, 1s) ease-in-out infinite;
+}
 .critter-baby-body {
   transform-origin: 50% 100%;
   animation: critter-breathe 2.4s ease-in-out infinite;
@@ -523,8 +523,8 @@ body {
 .critter-baby.is-hopping .critter-baby-body { animation: critter-hop 0.8s ease-out; }
 
 @keyframes critter-baby-arrive {
-  0% { opacity: 0; transform: translate(110%, 10%) scale(0); }
-  45% { opacity: 1; transform: translate(40%, -70%) scale(0.9); }
+  0% { opacity: 0; transform: translate(var(--from, 110%), 10%) scale(0); }
+  45% { opacity: 1; transform: translate(calc(var(--from, 110%) * 0.4), -90%) scale(0.9); }
   75% { transform: translate(0, 0) scale(1.15, 0.85); }
   88% { transform: scale(0.95, 1.05); }
   100% { opacity: 1; transform: none; }
@@ -539,7 +539,29 @@ body {
   76% { transform: none; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .critter.has-baby .critter-baby,
-  .critter.has-baby .critter-baby-shuffle,
+  .critter-baby.is-here,
+  .critter-baby.is-here .critter-baby-shuffle,
   .critter-baby-body { animation: none; }
+}
+
+/* Every fifth bubble (Critter.js): it swells and wobbles harder and harder, bursts, then springs back
+   at its normal size as the baby flies out. */
+.critter.is-bursting .critter-lean { animation: critter-swell 0.75s ease-in both; }
+.critter.is-reforming .critter-lean { animation: critter-reform 0.75s cubic-bezier(0.3, 1.5, 0.5, 1) both; }
+.critter.is-bursting,
+.critter.is-reforming { transition: none; }
+@keyframes critter-swell {
+  0% { transform: none; }
+  20% { transform: scale(1.08, 0.94) rotate(-4deg); }
+  35% { transform: scale(1.04, 1.12) rotate(4deg); }
+  50% { transform: scale(1.18, 1.06) rotate(-6deg); }
+  65% { transform: scale(1.12, 1.24) rotate(6deg); }
+  82% { transform: scale(1.32) rotate(-3deg); opacity: 1; }
+  100% { transform: scale(1.55); opacity: 0; }
+}
+@keyframes critter-reform {
+  0% { transform: scale(0); opacity: 0; }
+  40% { opacity: 1; }
+  70% { transform: scale(1.12, 0.9); }
+  100% { transform: none; opacity: 1; }
 }
