@@ -274,7 +274,7 @@ body {
 }
 
 /* Its colours all come from --critter: maroon to start, then the colour of whatever circle it last ate. */
-.critter { --critter: #b48f96; }
+.critter { --critter: #cdaab0; }
 .critter-skin { fill: var(--critter); }
 .critter-limb { fill: color-mix(in srgb, var(--critter) 85%, black); }
 .critter-line { stroke: color-mix(in srgb, var(--critter) 35%, #1c0f12); }

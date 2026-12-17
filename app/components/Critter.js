@@ -17,7 +17,7 @@ const babySlots = [
   { left: "-182%", width: "40%", from: "530%", shuffle: "3.1s", pace: "7.5s" },
 ];
 
-const lighter = { "#94606a": "#b48f96", "#344768": "#6b7c9b" };
+const lighter = { "#94606a": "#cdaab0", "#344768": "#8e9cb6" };
 
 export default function Critter() {
   const ref = useRef(null);
@@ -61,7 +61,7 @@ export default function Critter() {
       bursting.push(
         setTimeout(() => {
           const box = critter.querySelector(".critter-lean").getBoundingClientRect();
-          const color = getComputedStyle(critter).getPropertyValue("--critter").trim() || "#b48f96";
+          const color = getComputedStyle(critter).getPropertyValue("--critter").trim() || "#cdaab0";
           explode(box.left + box.width / 2, box.top + box.height * 0.55, box.width / 2, color);
           critter.classList.remove("is-bursting");
           critter.classList.add("is-reforming", "is-happy");
